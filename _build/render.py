@@ -132,6 +132,8 @@ def page(file,title,description,body,photo='bench-cable',chapters=False):
 <script>try{{if(localStorage.getItem('tros.color-theme')==='dark'){{document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#14161a'}}}}catch{{}}document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <link rel="stylesheet" href="@/assets/styles.css"><link rel="stylesheet" href="@/assets/motion/motion.css">
 <script type="module" src="@/assets/motion/motion.js"></script><script defer src="@/assets/app.js"></script>'''
+    if file == 'diagnostika.html':
+        head = head.replace('assets/styles.css"', 'assets/styles.css?v=checks-1"')
     if chapters:
         head+='<link rel="stylesheet" href="@/assets/moments/pinned-chapters/moment.css"><script type="module" src="@/assets/moments/moments.js"></script>'
     html=head+f'''</head>
@@ -266,16 +268,49 @@ page(services[2][0],"Изготовление тросов КПП по обра�
     f'<section class="section contact-area" id="sizes"><div class="wrap split"><div><h2>Заказ троса</h2><p class="lead">Если старый трос сохранился, даже порванный, его можно передать мастеру для замеров.</p></div>{form("sizes")}</div></section>','cable-hero')
 
 
+# Small diagrams share the site's line weight and theme colours. Each is
+# supplementary to its heading, so there are no extra focus stops or labels.
+def inspection(title, items):
+    gate = '<path d="M14 15v42M36 15v42M58 15v42M14 36h44"/>'
+    lever = (
+        '<path d="M33 28v15m6-15v15M18 59c8-4 11-9 12-16h12c1 7 4 12 12 16M16 59h40v5H16z"/>'
+        '<path class="check-detail" d="M30 59l4-10m8 10-4-10"/>'
+        '<path d="M24 17c0-6 5-10 12-10s12 4 12 10c0 5-4 9-7 12H31c-3-3-7-7-7-12Z"/>'
+        '<path class="check-detail" d="M30 15q2-3 6-3"/>')
+    drawings = {
+        'neutral': gate + '<circle cx="36" cy="36" r="7" fill="var(--surface)" class="check-accent"/>'
+                   '<path class="check-accent" d="M4 36h18m-5-5 5 5-5 5m51-5H50m5-5-5 5 5 5"/>',
+        'side': lever + '<path class="check-accent" d="M19 18H4l6-6M4 18l6 6m43-6h15l-6-6m6 6-6 6"/>',
+        'play': '<g transform="translate(-8 0)">' + lever + '</g>'
+                '<path class="check-accent" d="M56 45V12m-6 6 6-6 6 6M50 39l6 6 6-6"/>',
+        'engage': gate + '<path class="check-accent" d="M36 36h22V15m-6 6 6-6 6 6"/>'
+                  '<circle cx="36" cy="36" r="3" fill="var(--accent)" stroke="none"/>',
+        'cable': '<g transform="rotate(-34 36 36)">'
+                 '<path d="M2 30h16v12H2m16-9h16v6H18M6 30v12m6-12v12M34 29h6a15 15 0 1 1 0 14h-6z"/>'
+                 '<circle class="check-accent" cx="53" cy="36" r="8"/>'
+                 '<path class="check-detail" d="M53 34v4m-2-2h4"/></g>',
+        'linkage': '<path d="M9 62V46l8-6h38l8 6v16H9m0-14h54m-46 6v8m38-8v8M31 40v-7m10 7v-7"/>'
+                   '<path d="M25 24H13a5 5 0 1 1 0-10h15M43 28l17-11a6 6 0 1 0-7-10L37 14"/>'
+                   '<circle cx="36" cy="24" r="11"/><circle class="check-accent" cx="36" cy="24" r="5"/>'
+                   '<path class="check-detail" d="M56 12h1M13 19h1M26 55h20"/>'
+    }
+    checks = ''.join(
+        f'<li><svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">{drawings[key]}</svg>'
+        f'<h3>{heading}</h3><p>{text}</p></li>'
+        for key, heading, text in items)
+    return (f'<section class="section inspection" id="checks"><div class="wrap"><h2>{title}</h2>'
+            f'<ul class="check-list" role="list">{checks}</ul></div></section>')
+
 diagintro=banner("Диагностика","Диагностика привода КПП","Вспомните, когда заедает рычаг и какие передачи включаются с трудом. Эти наблюдения помогут мастеру выбрать, с чего начать осмотр.",'lever','Рычаг переключения передач в салоне','<a class="btn primary" href="#diagnostics">Сравнить симптомы</a>')
 page("diagnostika.html","Диагностика привода КПП","Как описать поведение рычага и понять, что проверить при проблемах с переключением передач.",
     diagintro+'<div class="wrap">'+diagnostics(True)+'</div>'+
-    information('Что проверяют при диагностике',[
-    ('Возврат в нейтраль','Обратите внимание, возвращается ли рычаг к центру сам. Если он остаётся сбоку, сообщите об этом мастеру.'),
-    ('Ход вправо и влево','Рывки при выборе ряда передач могут быть связаны с кулисой или тросом выбора.'),
-    ('Люфт вверх и вниз','Важен зазор в основании рычага. Мастер проверит опорную втулку и шарнир.'),
-    ('Включение передач','Уточните, какая передача включается не до конца и есть ли разница при работающем и выключенном двигателе. Не давите на рычаг.'),
-    ('Крепления тросов','В мастерской осмотрят пыльники, направляющие и наконечники. Не снимайте крепления для проверки самостоятельно.'),
-    ('Механизм на коробке','Мастер проверит механизм отдельно от троса и кулисы. Это помогает отличить неисправности привода от проблем внутри коробки.')])+
+    inspection('Что проверяют при диагностике',[
+    ('neutral','Возврат в нейтраль','Обратите внимание, возвращается ли рычаг к центру сам. Если он остаётся сбоку, сообщите об этом мастеру.'),
+    ('side','Ход вправо и влево','Рывки при выборе ряда передач могут быть связаны с кулисой или тросом выбора.'),
+    ('play','Люфт вверх и вниз','Важен зазор в основании рычага. Мастер проверит опорную втулку и шарнир.'),
+    ('engage','Включение передач','Уточните, какая передача включается не до конца и есть ли разница при работающем и выключенном двигателе. Не давите на рычаг.'),
+    ('cable','Крепления тросов','В мастерской осмотрят пыльники, направляющие и наконечники. Не снимайте крепления для проверки самостоятельно.'),
+    ('linkage','Механизм на коробке','Мастер проверит механизм отдельно от троса и кулисы. Это помогает отличить неисправности привода от проблем внутри коробки.')])+
     section_cta('Передача не держится','Если передачу нельзя надёжно включить или выключить, остановитесь в безопасном месте и организуйте доставку машины в сервис.',button('Спросить мастера','Диагностика КПП')),'lever')
 for gomel in (False,True):
     place='Гомель' if gomel else 'По Беларуси'

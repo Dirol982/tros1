@@ -222,6 +222,29 @@ select option{color:var(--ink);background:var(--paper)}
 .list h3{margin-bottom:.65rem}
 .list p,.conclude p{font-size:1.1125rem;color:var(--muted);max-width:55ch}
 .information+.contact-area{background:var(--bg)}
+/* The six checks have a shared heading and stay in reading order at every width. */
+.inspection{background:var(--surface);padding-block:clamp(3rem,4.1vw,4.25rem)}
+.check-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(2rem,4.6vw,4.5rem);margin:clamp(1.5rem,2.5vw,2.5rem) 0 0;padding:0;list-style:none}
+.check-list li{display:grid;grid-template-columns:clamp(4rem,5.2vw,4.75rem) minmax(0,1fr);align-content:start;gap:.55rem clamp(1.2rem,1.8vw,1.8rem);padding-top:clamp(1.4rem,1.8vw,1.85rem);border-top:1px solid var(--strong-line)}
+.check-list li:nth-child(n+3){margin-top:clamp(1.4rem,1.8vw,1.85rem)}
+.check-list svg{grid-row:span 2;width:100%;height:auto}
+.check-list .check-accent{stroke:var(--accent);stroke-width:3.5}
+.check-list .check-detail{stroke:var(--muted);stroke-width:2}
+.check-list p{font-size:1.1125rem;color:var(--muted);text-wrap:pretty}
+@media(max-width:62rem){
+  .check-list li{grid-template-columns:3.25rem 1fr;align-items:center;gap:.65rem 1rem;padding-top:1.25rem}
+  .check-list svg{grid-row:auto}
+  .check-list p{grid-column:1/-1}
+  .check-list li:nth-child(n+3){margin-top:1.25rem}
+}
+@media(max-width:740px){
+  .inspection{padding-block:2.35rem}
+  .check-list{grid-template-columns:1fr;margin-top:1.2rem}
+  .check-list li{grid-template-columns:2.5rem 1fr;gap:.35rem .85rem;padding-top:.875rem}
+  .check-list li+li{margin-top:1rem}
+  .check-list h3{font-size:1.3rem}
+  .check-list p{font-size:1.0625rem}
+}
 .conclude .wrap{display:flex;align-items:center;justify-content:space-between;gap:1.6rem}
 .conclude p{margin-top:1rem}
 .blog,.guide-title{padding-bottom:4rem}
