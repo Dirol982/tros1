@@ -147,6 +147,25 @@ summary::-webkit-details-marker{display:none}
 summary .ic{transition:transform .18s var(--ease);color:var(--muted)}
 details[open] summary .ic{transform:rotate(45deg);color:var(--accent)}
 details p{padding:0 2.75rem 1.5rem 0;font-size:1.0625rem;color:var(--muted)}
+.faq-home{padding-block:clamp(3rem,4.1vw,4.25rem);--faq-icon:clamp(2.1rem,2.8vw,2.5rem);--faq-gap:clamp(.8rem,1.2vw,1.2rem)}
+.faq-home h2{margin:0}
+.faq-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;column-gap:clamp(2rem,4.6vw,4.5rem);margin-top:clamp(1.5rem,2.5vw,2.5rem)}
+.faq-home summary{display:grid;grid-template-columns:var(--faq-icon) minmax(0,1fr) 1.3em;gap:var(--faq-gap);min-height:clamp(5rem,6vw,5.6rem);padding-block:.825rem;overflow-wrap:anywhere;text-wrap:pretty}
+.faq-symbol{width:100%;height:auto;color:var(--ink)}
+.faq-symbol .accent{stroke:var(--accent);stroke-width:2.7}
+.faq-home details p{padding:0 2rem 1.35rem calc(var(--faq-icon) + var(--faq-gap));text-wrap:pretty}
+.faq-home details[open] summary{color:var(--active)}
+@media(max-width:880px){
+  .faq-columns{grid-template-columns:1fr}
+  .faq-columns .answers+.answers{border-top:0}
+  .faq-home summary{min-height:4.5rem}
+}
+@media(max-width:740px){
+  .section.faq-home{--faq-icon:1.95rem;--faq-gap:.7rem;padding-block:2.35rem}
+  .faq-columns{margin-top:1.2rem}
+  .faq-home summary{font-size:1.1rem;min-height:4.25rem;padding-block:1rem}
+  .faq-home details p{padding:0 0 1.2rem}
+}
 .contact-area .phone{font-size:clamp(1.45rem,2.25vw,2rem);gap:.75rem}
 .address{gap:.5rem;margin-top:1.6rem;font-weight:700;font-size:1.125rem}
 .fine{color:var(--muted);margin-top:.4rem}

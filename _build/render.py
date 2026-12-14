@@ -134,6 +134,8 @@ def page(file,title,description,body,photo='bench-cable',chapters=False):
 <script type="module" src="@/assets/motion/motion.js"></script><script defer src="@/assets/app.js"></script>'''
     if file == 'diagnostika.html':
         head = head.replace('assets/styles.css"', 'assets/styles.css?v=checks-1"')
+    elif file == 'index.html':
+        head = head.replace('assets/styles.css"', 'assets/styles.css?v=faq-1"')
     if chapters:
         head+='<link rel="stylesheet" href="@/assets/moments/pinned-chapters/moment.css"><script type="module" src="@/assets/moments/moments.js"></script>'
     html=head+f'''</head>
@@ -149,8 +151,27 @@ def crumb(name,extra=None):
     return '<nav class="crumbs" aria-label="Путь по сайту">'+link('index.html','Главная')+(link(*extra) if extra else '')+'<span aria-current="page">'+name+'</span></nav>'
 def image(name,alt,lazy=True):
     return f'<img src="@/assets/{name}.webp" alt="{alt}" width="1080" height="720" '+('loading="lazy"' if lazy else 'fetchpriority="high"')+' decoding="async">'
-def questions(items,title="Частые вопросы"):
-    return '<section class="section faq"><div class="wrap split"><h2>'+title+'</h2><div class="answers">'+''.join(f'<details><summary>{q}{icon("plus")}</summary><p>{a}</p></details>' for q,a in items)+'</div></div></section>'
+def faq_symbol(topic):
+    drawings={
+        'price': '<path d="M5 7a2 2 0 0 1 2-2h14l15 15a2 2 0 0 1 0 3L23 36a2 2 0 0 1-3 0L5 21Z"/><circle class="accent" cx="14" cy="14" r="3.5"/>',
+        'cable': '<g transform="rotate(-38 21 21)"><path d="M2 17h9v8H2M6 17v8m5-6h8v4h-8m8-6h4a9 9 0 1 1 0 8h-4Z"/><circle class="accent" cx="31" cy="21" r="4"/></g>',
+        'photo': '<path d="M8 11h5l3-5h10l3 5h5a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V15a4 4 0 0 1 4-4Z"/><circle class="accent" cx="21" cy="22" r="7"/><path d="M32 16h1"/>',
+        'time': '<circle cx="21" cy="21" r="16"/><path class="accent" d="M21 11v10l7 4"/>',
+        'assembly': '<path d="M13 15v9m-4 0h8l5 9v3H4v-3l5-9ZM7 9a6 6 0 1 1 12 0c0 3-2 5-4 7h-4c-2-2-4-4-4-7Zm14 18c6 0 1-13 10-13m-9 18c8 0 4-8 11-8"/><g class="accent"><circle cx="34" cy="14" r="3"/><circle cx="36" cy="24" r="3"/></g>',
+        'warranty': '<path d="M21 3c5 4 10 5 15 6v10c0 9-6 15-15 20C12 34 6 28 6 19V9c5-1 10-2 15-6Z"/><path class="accent" d="m14 21 5 5 9-10"/>'
+    }
+    return f'<svg class="faq-symbol" width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">{drawings[topic]}</svg>'
+
+def questions(items,title="Частые вопросы",topics=None):
+    def answer(q,a,drawing=''):
+        return f'<details><summary>{drawing}{q}{icon("plus")}</summary><p>{a}</p></details>'
+    if topics is None:
+        return '<section class="section faq"><div class="wrap split"><h2>'+title+'</h2><div class="answers">'+''.join(answer(q,a) for q,a in items)+'</div></div></section>'
+    # Independent stacks keep the other column still and preserve mobile and keyboard order.
+    rows=[answer(q,a,faq_symbol(topic)) for (q,a),topic in zip(items,topics,strict=True)]
+    mid=(len(rows)+1)//2
+    cols=''.join('<div class="answers">'+''.join(col)+'</div>' for col in (rows[:mid],rows[mid:]))
+    return f'<section class="section faq faq-home" id="faq"><div class="wrap"><h2>{title}</h2><div class="faq-columns">{cols}</div></div></section>'
 def contact_area(tag='h2'):
     return f'''<section class="section contact-area" id="contacts"><div class="wrap split">
     <div><{tag}>Связаться с мастером</{tag}><p class="lead">Позвоните или напишите в мессенджере. Для оценки ремонта пригодятся модель автомобиля, год и фото детали.</p>
@@ -217,7 +238,7 @@ home=f'''<section class="hero" data-enter><div class="showcase">
    <div class="btn-row">{button()}<a class="btn secondary" href="#services">{icon('grid')}Наши услуги</a></div>
  </div>{stage()}</div>
  </div><div class="wrap">{diagnostics()}</div></section>
-{services_block()}{delivery_area()}{questions(homefaq)}{contact_area()}'''
+{services_block()}{delivery_area()}{questions(homefaq,topics=('price','cable','photo','time','assembly','warranty'))}{contact_area()}'''
 page("index.html","Ремонт тросов и кулис КПП в Минске","Ремонт и изготовление тросов КПП, восстановление кулис легковых автомобилей. Подбор по симптомам, приём деталей со всей Беларуси.",home,'shift')
 
 def banner(name,title,lead,pic,alt,action='',extra=None):
