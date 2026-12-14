@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 310" width="800" height="310" fill="none">
+  <rect width="800" height="310" fill="#edf0f2"/>
+  <rect x="36" y="32" width="348" height="246" rx="12" fill="#fff" stroke="#d0d7dd" stroke-width="2"/>
+  <rect x="416" y="32" width="348" height="246" rx="12" fill="#fff" stroke="#d0d7dd" stroke-width="2"/>
+  <g stroke="#26333e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m168 119 18-16h44l17 17h23v52h-31l-12 12h-40l-14-12h-20v-52h15Z"/>
+    <path d="M270 135h14v26h-14m-117-26h-14m0-11v48m48-69V91h39"/>
+    <path d="M523 131l72-26v74l-72-26zM595 105l32-12v98l-32-12m32-61h34m-34 49h34"/>
+    <path d="M683 120l-14 23h15l-13 25" stroke="#d63f1c"/>
+    <path d="M188 138h44" stroke="#d63f1c"/>
+  </g>
+  <g fill="#26333e" font-family="system-ui,sans-serif" font-size="23" font-weight="650" text-anchor="middle">
+    <text x="210" y="235">Мотор заглушён</text><text x="590" y="235">Мотор работает</text>
+  </g>
+</svg>
