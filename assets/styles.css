@@ -479,3 +479,102 @@ select option{color:var(--ink);background:var(--paper)}
 @media(prefers-reduced-motion:reduce){
   *,*::after,*::before{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+/* Parking brakes and workshop guidance */
+.diag-title .brake-link{margin-left:auto;gap:.55rem;line-height:1.35}
+.parking-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  grid-template-areas:"image title" "image switch" "image info";
+  grid-template-rows:auto auto auto;align-content:center;align-items:center;
+  column-gap:clamp(2.5rem,5vw,5.5rem);row-gap:1.5rem
+}
+.parking-grid h2{grid-area:title;align-self:end}
+.parking-photo{grid-area:image;background:var(--surface);min-width:0}
+.parking-photo img{aspect-ratio:1.4;object-position:center}
+.brake-selector{grid-area:switch;min-width:0;padding:0;border:none;margin:0}
+.brake-selector legend{font-weight:700;padding:0;margin-bottom:.8rem;font-size:1.125rem;letter-spacing:-.025em}
+.brake-choices{display:inline-grid;grid-template-columns:auto auto;padding:.3rem;background:var(--surface-2);gap:.25rem;border-radius:.9rem}
+.brake-choices label{position:relative;display:flex;align-items:center;justify-content:center;min-height:3rem;gap:.55rem;font-weight:700;line-height:1.25;padding:.65rem 1.25rem;border-radius:.67rem;color:var(--muted);cursor:pointer;transition:color .16s,background .16s}
+.brake-choices input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer;width:100%;height:100%;min-height:0;padding:0}
+.brake-choices label:has(:checked){background:var(--paper);box-shadow:0 1px 5px rgba(24,30,36,.13);color:var(--ink)}
+.brake-choices label:has(:checked) .ic,.brake-choices label:hover .ic{color:var(--accent)}
+.brake-choices label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
+.parking-info{grid-area:info;align-self:start;display:grid}
+.parking-info>div{grid-area:1/1;display:flex;flex-direction:column;align-items:start;justify-content:space-between;gap:1.7rem}
+.parking-info p{font-size:clamp(1.0625rem,1.33vw,1.21rem);line-height:1.5;color:var(--muted);max-width:50ch;text-wrap:pretty}
+.parking-photo{display:grid}
+.parking-photo>div{grid-area:1/1}
+.parking-grid:has([value=lever]:checked) .for-epb,.parking-grid:has([value=epb]:checked) .for-lever{visibility:hidden;pointer-events:none}
+@supports not selector(:has(*)){
+  .brake-selector{display:none}
+  .parking-grid :is(.parking-photo,.parking-info)>div{grid-area:auto}
+  .parking-grid :is(.parking-photo,.parking-info){gap:1.5rem}
+}
+.repair-process,.guides{background:var(--surface)}
+.repair-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1.5rem,2.45vw,2.75rem);padding:0;list-style:none}
+.step-mark{display:flex;gap:1.3rem;align-items:center;margin-bottom:1.35rem;color:var(--accent)}
+.step-mark .ic{width:2.55rem;height:2.55rem;stroke-width:1.55}
+.repair-steps li:not(:last-child) .step-mark::after{content:"";height:1px;background:var(--strong-line);flex:1}
+.repair-steps h3,.guide-link h3{line-height:1.2;letter-spacing:-.032em}
+.repair-steps p,.guide-link p{color:var(--muted);margin-top:.7rem;font-size:1.0625rem;line-height:1.5;text-wrap:pretty}
+.guide-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2rem,4vw,4rem)}
+.guide-link{display:grid;grid-template-columns:32% 1fr;gap:clamp(1rem,1.7vw,1.65rem);align-items:center}
+.guide-link .frame img{aspect-ratio:1.22}
+.guide-link h3{transition:color .2s;overflow-wrap:anywhere;text-wrap:pretty}
+.guide-link p{margin-top:.6rem}
+@media(hover:hover){
+  .guide-link:hover img{transform:scale(1.03)}
+  .guide-link:hover h3,.diag-title .brake-link:hover{color:var(--active)}
+}
+@media(max-width:1040px){
+ .repair-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.15rem}
+ .repair-steps li:nth-child(2) .step-mark::after{display:none}
+ .guide-list{gap:1.6rem}
+ .guide-link{grid-template-columns:30% 1fr;gap:1.1rem;align-items:start}
+ .guide-link .frame img{aspect-ratio:1}
+ .guide-link p,.repair-steps p{font-size:1rem}
+ .parking-grid{column-gap:2rem;row-gap:1.25rem}
+ .parking-photo img{aspect-ratio:1.05}
+ .parking-photo .for-lever img{object-position:15% center}
+ .brake-choices label{padding-inline:1rem}
+}
+@media(max-width:880px){
+ .diag-title:has(.brake-link)>span{display:none}
+ .guide-list{grid-template-columns:1fr}
+ .guide-link{grid-template-columns:24% 1fr;align-items:center;gap:1.5rem}
+ .guide-link .frame img{aspect-ratio:1.35}
+}
+@media(max-width:740px){
+ .diagnostics:has(.brake-link){display:flex;flex-direction:column}
+ .diag-title:has(.brake-link){display:contents}
+ .diag-title:has(.brake-link) h2{margin-bottom:1.1rem}
+ .diag-title .brake-link{order:1;margin:.9rem 0 0}
+ .parking-grid{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"title" "switch" "image" "info";gap:1.3rem}
+ .parking-photo img{aspect-ratio:1.65}
+ .brake-choices{display:grid}
+ .brake-choices label{padding-inline:.55rem;gap:.4rem}
+ .parking-info>div{gap:1.25rem}
+ .parking-info .btn{width:100%}
+ .repair-steps{grid-template-columns:1fr;gap:1.75rem}
+ .repair-steps li{display:grid;grid-template-columns:2.15rem 1fr;gap:.5rem 1rem;position:relative}
+ .repair-steps h3{align-self:center;font-size:1.32rem}
+ .repair-steps p{grid-column:2;margin:0;font-size:1.0625rem}
+ .repair-steps .step-mark{margin:0}
+ .step-mark .ic{width:2.15rem;height:2.15rem}
+ .repair-steps li:not(:last-child) .step-mark::after{display:block;position:absolute;width:1px;top:2.7rem;bottom:-1.2rem;height:auto;left:1.05rem}
+ .guide-link{gap:1rem;grid-template-columns:28% 1fr}
+ .guide-link .frame{border-radius:.8rem}
+ .guide-link .frame img{aspect-ratio:1.1}
+ .guide-link h3{font-size:1.225rem}
+ .guide-link p{margin-top:.45rem}
+}
+@media(max-width:520px){
+ .guide-link{grid-template-columns:30% 1fr;align-items:center}
+ .guide-link .frame img{aspect-ratio:1}
+ .guide-link p{display:none}
+}
+@media(max-width:360px){
+ .brake-choices label{font-size:1rem;padding-inline:.25rem}
+ .brake-choices .ic{width:1.2rem}
+ .guide-link h3{font-size:1.125rem}
+}

@@ -34,6 +34,12 @@ for f in files:
     parser=Check()
     parser.feed(html)
     reports[f]=parser
+    if f==root/'index.html':
+        assert html.count('id="parking-brake"')==1 and html.count('name="parking-type"')==2
+        assert html.count('class="guide-link"')==2 and html.count('class="step-mark"')==4
+        assert 'тросов ручного и электронного стояночного тормоза' in html
+    if 'delivery' in parser.forms:
+        assert '<option>Трос ручного тормоза</option>' in html and '<option>Трос электронного ручника</option>' in html
     assert len(parser.ids)==len(set(parser.ids)), (f,Counter(parser.ids))
     assert len(parser.headings)==1, f
     title=re.findall(r'<title>([^<]+)</title>',html)

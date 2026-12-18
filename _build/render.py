@@ -13,10 +13,15 @@ VB = 'viber://chat?number=%2B'+PHONE[1:]
 article_url="blog/tugo-vklyuchayutsya-peredachi.html"
 guide_url="blog/foto-trosa.html"
 services=[
-    ('remont-trosov.html','Ремонт тросов','cable-detail','Наконечник и пыльник троса на верстаке','Меняем сердечник, оплётку и пыльники. Сохраняем длину и рабочий ход троса.'),
+    ('remont-trosov.html','Ремонт тросов КПП','cable-detail','Наконечник и пыльник троса на верстаке','Меняем сердечник, оплётку и пыльники. Сохраняем длину и рабочий ход троса.'),
     ('remont-kulis.html','Ремонт кулис','lever','Рычаг механической коробки передач','Устраняем люфт рычага, восстанавливаем втулки, корпус и блокировку задней передачи.'),
     ('izgotovlenie-trosov.html','Изготовление тросов','bench-cable','Мастер осматривает два троса с креплениями','Делаем новый трос по образцу или размерам, если старый не восстановить.')]
+arts=[(article_url,'Почему туго включаются передачи на механике?','Как различить признаки износа троса, кулисы и сцепления.','lever','Рычаг МКПП'),(guide_url,'Какие фото троса нужны мастеру','Три ракурса для предварительной оценки ремонта.','cable-hero','Тросы в сборе')]
 symbols={
+ 'parking':'<circle cx="12" cy="12" r="7"/><path d="M10 16V8.5h2.6a2.4 2.4 0 0 1 0 4.8H10M4.4 4.8a10.45 10.45 0 0 0 0 14.4m15.2 0a10.45 10.45 0 0 0 0-14.4"/>',
+ 'handbrake':'<path d="m3 5 2.4 1.2M6.3 5.2 17 10.6l-1.6 3.2L4.7 8.4zM16.4 12l3 1.6V17M2.5 19h19"/>',
+ 'inspect':'<circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6M7 10l2 2 4-4"/>',
+ 'tool':'<path d="M21.3 6.6a6 6 0 0 1-7.7 7.5L7 20.7a2.65 2.65 0 1 1-3.7-3.8l6.6-6.6a6 6 0 0 1 7.5-7.7l-3.8 3.8.7 3.2 3.2.8z"/>',
  'location':'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>',
  'phone':'<path d="M7.4 2.8H4.5c-1.4 0-2.4 1.1-2.2 2.5C3.4 14.1 9.8 20.6 18.8 21.7c1.4.1 2.4-.9 2.4-2.3v-3a2 2 0 0 0-1.6-2l-3.1-.8a2 2 0 0 0-2 .6l-1.6 1.6a15.6 15.6 0 0 1-5-5l1.6-1.6A2 2 0 0 0 10 7.3l-.7-3a2 2 0 0 0-1.9-1.5Z"/>',
  'moon':'<path d="M20.8 14.2A9.2 9.2 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/>',
@@ -48,8 +53,10 @@ def link(path,label):
     return f'<a href="@/{path}">{label}</a>'
 def button(text="Обсудить ремонт",subject="Ремонт привода КПП",ico="chat"):
     return f'<button class="btn primary" type="button" data-request="{subject}">{icon(ico)}{text}</button>'
+def service_links():
+    return link('index.html#parking-brake','Тросы ручника')+''.join(link(s[0],s[1]) for s in services)
 def header(file):
-    sub=''.join(link(s[0],s[1]) for s in services)
+    sub=service_links()
     top=[('index.html#diagnostics','Диагностика'),('po-belarusi.html','По Беларуси'),('blog/index.html','Блог'),('kontakty.html','Контакты')]
     nav=''.join(f'<a href="@/{url}"'+(' aria-current="page"' if file==url or (file.startswith("blog/") and "blog/" in url) else '')+'>'+name+'</a>' for url,name in top)
     return f'''<a class="skip" href="#main">Перейти к содержимому</a>
@@ -66,8 +73,8 @@ def header(file):
 def footer():
     return f'''<footer class="closing"><div class="wrap">
     <div class="footer-grid">
-      <div>{logo()}<p>Тросы и кулисы КПП<br>для легковых автомобилей</p></div>
-      <div><h3>Услуги</h3>{''.join(link(s[0],s[1]) for s in services)}</div>
+      <div>{logo()}<p>Ремонт тросов и кулис<br>для легковых автомобилей</p></div>
+      <div><h3>Услуги</h3>{service_links()}</div>
       <div><h3>Владельцам авто</h3>{link('diagnostika.html','Диагностика')}{link('po-belarusi.html','По Беларуси')}{link('gomel.html','Отправка из Гомеля')}{link('blog/index.html','Блог')}</div>
       <div><h3>Связаться с мастером</h3>{phone()}<a href="{TG}" target="_blank" rel="noopener noreferrer">Telegram</a><a href="{VB}">Viber</a>{link('kontakty.html','Все контакты')}</div>
     </div><div class="credits"><span>© Трос КПП, Минск</span><span>Изображения деталей служат иллюстрациями</span></div>
@@ -86,7 +93,7 @@ def form(kind,subject='',city=''):
     global formkey
     formkey=kind
     if kind=='delivery':
-        inner=field('city','Ваш город','Например, Брест',value=city)+field('part','Деталь','','select',opts=['Трос КПП','Кулиса КПП','Кулиса с тросами','Нужен совет мастера'])
+        inner=field('city','Ваш город','Например, Брест',value=city)+field('part','Деталь','','select',opts=['Трос КПП','Трос ручного тормоза','Трос электронного ручника','Кулиса КПП','Кулиса с тросами','Нужен совет мастера'])
         subject='Передача детали в Минск'
     elif kind=='ask':
         inner=field('car','Автомобиль <span>по желанию</span>','Марка, модель, год',required=False)+field('issue','Ваш вопрос','Например, можно ли передать кулису вместе с тросами?','textarea')
@@ -95,7 +102,7 @@ def form(kind,subject='',city=''):
         inner=field('car','Марка, модель и год','Например, Volvo S60 2013')+field('part','Что есть для изготовления','','select',opts=['Старый трос','Чертёж с размерами','Фотографии','Нужна помощь с замерами'])+field('issue','Размеры и пожелания <span>по желанию</span>','Длина троса, ход сердечника, тип креплений','textarea',False)
         subject='Изготовление троса'
     else:
-        inner=field('car','Марка, модель и год','Например, Volkswagen Passat 2018')+field('issue','Что случилось?','Опишите, как ведёт себя рычаг и какие передачи включаются с трудом','textarea')
+        inner=field('car','Марка, модель и год','Например, Volkswagen Passat 2018')+field('issue','Что случилось?','Например, заедает ручник или туго включаются передачи','textarea')
     return f'''<form class="request" data-kind="{kind}" data-subject="{subject}" action="{TG}" target="_blank" rel="noreferrer" novalidate>
      <div class="fields">{inner}</div>
      <p class="how">Выберите мессенджер. Отправку подтвердите в чате.</p>
@@ -132,10 +139,7 @@ def page(file,title,description,body,photo='bench-cable',chapters=False):
 <script>try{{if(localStorage.getItem('tros.color-theme')==='dark'){{document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#14161a'}}}}catch{{}}document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <link rel="stylesheet" href="@/assets/styles.css"><link rel="stylesheet" href="@/assets/motion/motion.css">
 <script type="module" src="@/assets/motion/motion.js"></script><script defer src="@/assets/app.js"></script>'''
-    if file == 'diagnostika.html':
-        head = head.replace('assets/styles.css"', 'assets/styles.css?v=checks-1"')
-    elif file == 'index.html':
-        head = head.replace('assets/styles.css"', 'assets/styles.css?v=faq-1"')
+    head = head.replace('assets/styles.css"', 'assets/styles.css?v=brake-1"')
     if chapters:
         head+='<link rel="stylesheet" href="@/assets/moments/pinned-chapters/moment.css"><script type="module" src="@/assets/moments/moments.js"></script>'
     html=head+f'''</head>
@@ -186,6 +190,8 @@ symptoms=[
  ("Заедает рычаг","Рычаг заедает и движется рывками.","Кулиса и трос выбора","Уточните, в каком направлении заедает рычаг и возвращается ли он к центру. Мастер проверит ход сердечника в оболочке и шарнир кулисы.","<path d='M8 35h26l-2-6H10Zm9-6 5-14m1 14 4-12'/><circle cx='26.5' cy='11.5' r='6.5'/><path class='red' d='M8 9q-6 7-1 14m5-11q-4 4-1 8m25-2q3 4 1 9'/>"),
  ("Не включается передача","Не удаётся включить передачу.","Наконечники и механизм выбора","Укажите, пропала одна передача или сразу несколько. Причина может быть в креплении троса, ходе привода или самой коробке. Если передачу не удаётся надёжно включить или выключить, не продолжайте поездку.","<path d='M8 10v23m12-23v23m12-23v9H8'/><circle cx='8' cy='9' r='2.5' fill='currentColor'/><circle cx='20' cy='9' r='2.5' fill='currentColor'/><circle cx='32' cy='9' r='2.5' fill='currentColor'/><path class='red' d='m28 26 10 10m-10 0 10-10'/>")
 ]
+def brake_link():
+    return f'<a class="line-link brake-link" href="#parking-brake">{icon("parking")}Проблема с ручником?</a>'
 def diagnostics(detail=False):
     tiles=''
     answers=''
@@ -197,7 +203,8 @@ def diagnostics(detail=False):
           <p>{desc}</p></div>
           <button type="button" class="btn primary" data-request="Диагностика КПП" data-draft="{draft}">{icon("chat")}Спросить мастера</button></div>'''
     return f'''<div class="diagnostics" id="diagnostics">
-    <div class="diag-title"><h2>{'Проверка по симптомам' if detail else 'Быстрая диагностика'}</h2><span>Выберите симптом</span></div>
+    <div class="diag-title"><h2>{'Проверка по симптомам' if detail else 'Диагностика КПП'}</h2><span>Выберите симптом</span>
+    {'' if detail else brake_link()}</div>
     <div class="symptoms">{tiles}</div><div class="results" aria-live="polite">{answers}</div></div>'''
 def stage():
     data=[
@@ -215,8 +222,54 @@ def services_block():
     cards=''.join(f'''<a class="service-card" href="@/{url}">
     <div class="frame">{image(pic,alt)}</div>
     <h3>{name}{icon('plus')}</h3><p>{desc}</p></a>''' for url,name,pic,alt,desc in services)
-    return f'''<section class="section offerings" id="services"><div class="wrap"><div class="row-title"><h2>Услуги мастерской</h2>
+    return f'''<section class="section offerings" id="services"><div class="wrap"><div class="row-title"><h2>Тросы и кулисы КПП</h2>
     {link('diagnostika.html','Как проверить привод')}</div><div class="service-grid">{cards}</div></div></section>'''
+def parking_brake():
+    return f'''<section class="section parking" id="parking-brake" aria-labelledby="parking-title">
+    <div class="wrap parking-grid">
+      <h2 id="parking-title">Тросы стояночного тормоза</h2>
+      <fieldset class="brake-selector"><legend>Как включается ручник?</legend>
+        <div class="brake-choices">
+          <label><input type="radio" name="parking-type" value="lever" checked>{icon('handbrake')}Рычаг</label>
+          <label><input type="radio" name="parking-type" value="epb">{icon('parking')}Кнопка EPB</label>
+        </div>
+      </fieldset>
+      <div class="frame parking-photo">
+         <div class="for-lever">{image("handbrake","Рычаг ручного тормоза между передними сиденьями")}</div>
+         <div class="for-epb">{image("epb","Кнопка электронного стояночного тормоза с символом P")}</div>
+      </div>
+      <div class="parking-info" aria-live="polite">
+        <div class="for-lever"><p>Рычаг заедает или поднимается слишком легко? Расскажите, когда это началось. Мастер проверит ход троса, состояние оболочки и креплений.</p>
+          <button class="btn primary" type="button" data-request="Ремонт троса ручного тормоза" data-draft="У меня ручник с рычагом. Можно ли восстановить трос?">{icon("chat")}Спросить мастера</button>
+        </div>
+        <div class="for-epb"><p>В одних машинах электропривод тянет тросы, в других моторы стоят на суппортах. По модели и году выпуска мастер уточнит, есть ли трос у вашего ручника.</p>
+          <button class="btn primary" type="button" data-request="Ремонт троса электронного стояночного тормоза" data-draft="У меня электронный ручник с кнопкой. Есть ли на моей модели трос и можно ли его восстановить?">{icon("chat")}Уточнить по модели</button>
+        </div>
+      </div>
+    </div></section>'''
+
+def repair_steps():
+    steps=[
+        ('camera','Заявка','Напишите марку, модель и год выпуска. Если деталь уже снята, приложите фото обоих концов троса.'),
+        ('inspect','Осмотр','В мастерской проверим трос и крепления. Объясним, что можно восстановить и какие детали придётся заменить.'),
+        ('tool','Ремонт','Согласуем стоимость и срок. После ремонта проверим, как движется трос в оболочке.'),
+        ('box','Возврат','Готовую деталь можно забрать в Минске. Для другого города заранее договоримся об обратной отправке.'),
+    ]
+    items=''.join(f'<li><div class="step-mark">{icon(sym)}</div><h3>{heading}</h3><p>{text}</p></li>' for sym,heading,text in steps)
+    return f'''<section class="section repair-process"><div class="wrap">
+      <div class="row-title"><h2>Как проходит ремонт</h2>{link(guide_url,"Какие фото прислать")}</div>
+      <ol class="repair-steps" role="list">{items}</ol>
+    </div></section>'''
+
+def guides():
+    items=''.join(f'''<a class="guide-link" href="@/{url}">
+       <div class="frame">{image(pic,alt)}</div>
+       <div><h3>{label}</h3><p>{desc}</p></div></a>''' for url,label,desc,pic,alt in arts)
+    return f'''<section class="section guides"><div class="wrap">
+      <div class="row-title"><h2>Советы мастера</h2>{link("blog/index.html","Все статьи")}</div>
+      <div class="guide-list">{items}</div>
+    </div></section>'''
+
 def delivery_area():
     return f'''<section class="section shipping"><div class="wrap split">
     <div><h2>Ремонт из другого города</h2>
@@ -233,13 +286,13 @@ homefaq=[
 home=f'''<section class="hero" data-enter><div class="showcase">
  <div class="wrap intro"><div class="copy-block">
    <p class="region">{icon('location')}Минск <i></i>Вся Беларусь</p>
-   <h1>Ремонт тросов<br> и кулис <em>КПП</em></h1>
-   <p class="lead">Восстанавливаем приводы переключения передач легковых авто. Делаем новые тросы по&nbsp;образцу.</p>
-   <div class="btn-row">{button()}<a class="btn secondary" href="#services">{icon('grid')}Наши услуги</a></div>
+   <h1>Ремонт тросов<br> ручника и <em>КПП</em></h1>
+   <p class="lead">Ремонт и восстановление тросов ручного и электронного стояночного тормоза, тросов переключения передач и кулис КПП.</p>
+   <div class="btn-row">{button(subject="Ремонт троса или кулисы")}<a class="btn secondary" href="#services">{icon('grid')}Наши услуги</a></div>
  </div>{stage()}</div>
  </div><div class="wrap">{diagnostics()}</div></section>
-{services_block()}{delivery_area()}{questions(homefaq,topics=('price','cable','photo','time','assembly','warranty'))}{contact_area()}'''
-page("index.html","Ремонт тросов и кулис КПП в Минске","Ремонтируем тросы и кулисы КПП легковых автомобилей в Минске. Изготавливаем тросы по образцу. Принимаем снятые детали из других городов Беларуси.",home,'shift')
+{services_block()}{parking_brake()}{repair_steps()}{delivery_area()}{guides()}{questions(homefaq,topics=('price','cable','photo','time','assembly','warranty'))}{contact_area()}'''
+page("index.html","Ремонт тросов ручника и КПП в Минске","Восстанавливаем тросы ручного и электронного стояночного тормоза, тросы переключения передач и кулисы КПП в Минске. Принимаем детали из других городов Беларуси.",home,'shift')
 
 def banner(name,title,lead,pic,alt,action='',extra=None):
     return f'''<section class="subhero hero" data-enter><div class="wrap">
@@ -364,7 +417,6 @@ page("kontakty.html","Контакты мастерской в Минске","П
      information('Перед обращением',[('Если деталь на автомобиле','Сообщите, как ведёт себя рычаг, на каких передачах он заедает и когда это началось. '+link('diagnostika.html','Помощь с описанием симптомов.')),
      ('Если деталь снята','Сделайте '+link(guide_url,'фотографии детали')+' и приложите их в чате.'),
      ('Если вы в другом городе','Уточните адрес и способ возврата до передачи детали. '+link('po-belarusi.html','Условия отправки по Беларуси.'))]))
-arts=[(article_url,'Почему туго включаются передачи на механике?','Как различить признаки износа троса, кулисы и сцепления.','lever','Рычаг МКПП'),(guide_url,'Какие фото троса нужны мастеру','Три ракурса для предварительной оценки ремонта.','cable-hero','Тросы в сборе')]
 entries=''.join(f'<a class="service-card" href="@/{path}"><div class="frame">{image(pic,alt,False)}</div><h2>{label}</h2><p>{desc}</p></a>' for path,label,desc,pic,alt in arts)
 page('blog/index.html','Блог мастерской о тросах и кулисах КПП','Почему передачи включаются с усилием, как различить неисправности привода и какие фото троса помогут мастеру оценить ремонт. Памятки для владельцев авто.',
      '<section class="wrap blog">'+crumb("Блог")+'<h1>Блог мастерской</h1><div class="entries">'+entries+'</div></section>','lever')

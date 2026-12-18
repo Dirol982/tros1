@@ -5,6 +5,9 @@ const ctx={};
 vm.runInNewContext(script.slice(script.indexOf('function makeText'),script.indexOf('function selectDraft')),ctx);
 const phone='+375295708247';
 for (const [subject,data] of [
+ ['Ремонт троса ручного тормоза',{car:'Ford Focus 2011',issue:'Ручник с рычагом.'}],
+ ['Ремонт троса электронного стояночного тормоза',{car:'BMW X5 2010',issue:'У меня электронный ручник с кнопкой.'}],
+ ['Передача детали в Минск',{city:'Гродно',part:'Трос электронного ручника'}],
  ['Диагностика КПП',{car:'VW Passat B8 2018',issue:'Заедает 1 & 2 + задняя'}],
  ['Вопрос мастеру',{issue:'Уточнить цену? Трос #1'}],
  ['Передача детали в Минск',{city:'Гомель',part:'Кулиса с тросами'}],
@@ -24,4 +27,4 @@ for (const [subject,data] of [
    }
  }
 }
-console.log('All 10 messenger draft tests passed.');
+console.log('All 16 messenger draft tests passed.');
