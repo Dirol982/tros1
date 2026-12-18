@@ -135,51 +135,89 @@ function fieldError(name,value) {
   }
   return '';
 }
-function emailLink(recipient,topic,values) {
-  const body=['Номер телефона: '+values.phone.trim(),'Модель: '+values.model.trim(),
-    'Что случилось: '+values.issue.trim()].join('\r\n');
-  return recipient+'?subject='+encodeURIComponent('Заявка ТРОС КПП · '+topic)+'&body='+encodeURIComponent(body);
+// Do not accept personal data until the workshop's WordPress site confirms CF7 is ready.
+const workshop='https://rem-tross.by/wp-json/';
+const forms=all('form.request');
+let config=null;
+let checking=false;
+function validConfig(c){
+  return c && Number.isSafeInteger(c.form) && c.form>0 && Number.isSafeInteger(c.page) && c.page>0 &&
+    typeof c.proof==='string' && /^[a-f0-9]{32,64}$/i.test(c.proof) &&
+    typeof c.version==='string' && /^[0-9.]+$/.test(c.version);
+}
+async function connectForms(){
+  if(checking || config || !forms.length)return;
+  checking=true;
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),5000);
+  try{
+    const url=workshop+'tros/v1/lead-config?page='+encodeURIComponent(document.body.dataset.page);
+    const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'origin',signal:controller.signal});
+    if(!response.ok)return;
+    const result=await response.json();
+    if(!validConfig(result))return;
+    config=result;
+    forms.forEach(form=>{
+      one('.availability',form).hidden=true;
+      one('[type=submit]',form).disabled=false;
+      all('[required]',form).forEach(f=>f.readOnly=false);
+    });
+  }catch{/* The phone link remains accessible even without a server or JavaScript. */}
+  finally{
+    clearTimeout(timer);
+    checking=false;
+    if(!config)forms.forEach(form=>{one('.availability span',form).textContent='Онлайн-заявки временно недоступны.';});
+  }
 }
 async function submitRequest(form) {
-  if(form.hasAttribute('aria-busy')) return;
+  if(!config || form.hasAttribute('aria-busy')) return;
   const status=one('.feedback',form);
   status.textContent='';
+  const fields=all('[required]',form);
   let first=null;
-  for(const field of all('[required]',form)){
+  for(const field of fields){
     const message=fieldError(field.name,field.value);
     error(field,message);
     if(message && !first) first=field;
   }
   if(first){first.focus();return;}
   const data=new FormData(form);
-  // GitHub Pages and the static preview have no mail transport.
-  if(form.action.startsWith('mailto:')){
-    status.textContent='Подтвердите отправку в почтовом приложении. Если оно не открылось, напишите на '+form.action.slice(7)+'.';
-    window.location.href=emailLink(form.action,form.dataset.subject,Object.fromEntries(data));
-    return;
-  }
-  const submit=one('[type="submit"]',form);
-  const fields=all('[required]',form);
+  const {form:id,version,page,proof}=config;
+  data.set('_wpcf7',id);
+  data.set('_wpcf7_version',version);
+  data.set('_wpcf7_locale','ru_RU');
+  data.set('_wpcf7_unit_tag','wpcf7-f'+id+'-p'+page+'-o'+(forms.indexOf(form)+1));
+  data.set('_wpcf7_container_post',page);
+  data.set('_tros_page_id',page);
+  data.set('_tros_proof',proof);
+  const submit=one('[type=submit]',form);
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),25000);
+  const timeout=setTimeout(()=>controller.abort(),30000);
   form.setAttribute('aria-busy','true');
   submit.disabled=true;
   fields.forEach(f=>f.readOnly=true);
   status.textContent='Отправляем заявку…';
   try {
-    const response=await fetch(form.action,{method:'POST',credentials:'same-origin',mode:'same-origin',
-      body:data,headers:{Accept:'application/json'},signal:controller.signal});
+    const response=await fetch(workshop+'contact-form-7/v1/contact-forms/'+id+'/feedback',{
+      method:'POST',body:data,credentials:'omit',redirect:'error',referrerPolicy:'origin',signal:controller.signal});
+    if(!response.ok)throw new Error('No acknowledgement');
     const payload=await response.json();
-    if(response.ok && payload.success===true){
+    if(payload.contact_form_id!==id)throw new Error('Unexpected response');
+    if(payload.tros_received===true){
       status.textContent='Спасибо! Мастер перезвонит по указанному номеру.';
       form.reset();
+      fields.forEach(f=>f.readOnly=false);
       if(form===repair){ saved.clear(); lastKey=''; }
-    } else {
-      status.textContent=payload?.data?.message || 'Не удалось отправить заявку. Попробуйте ещё раз или позвоните мастеру.';
+    }else{
+      status.textContent=payload.message || 'Не удалось отправить заявку. Попробуйте ещё раз или позвоните мастеру.';
+      for(const invalid of payload.invalid_fields || []){
+        const el=fields.find(f=>f.name===invalid.field);
+        if(el)error(el,invalid.message);
+      }
     }
-  } catch {
+  }catch{
     status.textContent='Не удалось подтвердить отправку. Проверьте соединение или позвоните мастеру.';
-  } finally {
+  }finally{
     clearTimeout(timeout);
     fields.forEach(f=>f.readOnly=false);
     submit.disabled=false;
@@ -187,7 +225,7 @@ async function submitRequest(form) {
     status.scrollIntoView({block:'nearest'});
   }
 }
-for (const form of all('form.request')) {
+for (const form of forms) {
   form.noValidate=true;
   form.addEventListener('submit',event=>{event.preventDefault();submitRequest(form);});
   form.addEventListener('input',event=>{
@@ -197,3 +235,5 @@ for (const form of all('form.request')) {
     }
   });
 }
+window.addEventListener('online',connectForms);
+connectForms();

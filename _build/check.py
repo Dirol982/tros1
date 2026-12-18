@@ -39,7 +39,7 @@ for f in files:
         assert html.count('class="guide-link"')==2 and html.count('class="step-mark"')==4
         assert 'тросов ручного и электронного стояночного тормоза' in html
     for form in re.findall('<form .*?</form>',html,re.S):
-        assert 'action="mailto:Revvik@list.ru" method="post"' in form and '<select' not in form
+        assert 'method="post"' in form and 'mailto:' not in html and 'disabled>Отправить' in form and '<select' not in form
         assert re.findall(' name="(.*?)"',form)==['phone','model','issue'],f
         assert form.count('<button')==1 and '>Отправить</button>' in form
         assert form.count(' required ')==3 and 'type="tel"' in form
@@ -61,7 +61,7 @@ for f in files:
 for f,parser in reports.items():
     for href in parser.urls:
         parts=urlsplit(href)
-        if parts.scheme in ('https','tel','viber','mailto'):continue
+        if parts.scheme in ('https','tel','viber'):continue
         assert not parts.scheme and not href.startswith('/'),(f,href)
         target=(f.parent/parts.path).resolve() if parts.path else f
         assert target.is_relative_to(root) and target.is_file(),(f,href)

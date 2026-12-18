@@ -196,7 +196,11 @@ input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.92}
 .modal-body .request{margin-top:1.45rem}
 .request{container-type:inline-size;min-width:0}
 .request [type=submit]{width:100%;margin-top:1.2rem;min-height:3.4rem;font-size:1.0625rem}
-.request [type=submit]:disabled{cursor:wait;opacity:.7}
+.request [type=submit]:disabled{cursor:not-allowed;opacity:.6}
+.request[aria-busy] [type=submit]:disabled{cursor:wait}
+.availability{font-size:1rem;color:var(--muted);line-height:1.5;margin-bottom:1rem}
+.availability a{display:inline-block;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:.18em}
+.availability[hidden]{display:none}
 @container(min-width:29rem){
   .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
   .field:last-child{grid-column:1/-1}
