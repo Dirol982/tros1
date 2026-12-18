@@ -97,119 +97,103 @@ for (const part of parts) {
 }
 if(parts.length) highlight(parts[0]);
 
-// Form data stays in memory. Each visitor chooses which messenger receives the draft.
-const number = document.body.dataset.number;
+// Only the current page keeps drafts. Personal details never go in a site URL.
 const modal = one('#contact');
 const repair = one('form',modal);
 const saved = new Map();
 let lastKey = '';
-function clearDraft(form) {
-  one('.feedback',form).textContent='';
-  one('.draft',form).hidden=true;
-  one('.draft pre',form).textContent='';
-  one('.again',form).removeAttribute('href');
-}
 function error(field,msg='') {
   field.setAttribute('aria-invalid',msg ? 'true':'false');
   document.getElementById(field.id+'-error').textContent=msg;
 }
 all('[data-request]').forEach(button => button.addEventListener('click', () => {
-  if(lastKey) saved.set(lastKey,repair.elements.issue.value);
-  lastKey = [button.dataset.request,button.dataset.draft || ''].join('/');
-  repair.dataset.subject=button.dataset.request;
-  repair.elements.issue.value=saved.get(lastKey) ?? button.dataset.draft ?? '';
-  one('#dialog-heading').textContent=button.textContent.trim();
-  clearDraft(repair);
-  all('[required]',repair).forEach(field => error(field));
+  if (!repair.hasAttribute('aria-busy')) {
+    if(lastKey) saved.set(lastKey,repair.elements.issue.value);
+    lastKey = [button.dataset.request,button.dataset.draft || ''].join('/');
+    repair.dataset.subject=button.dataset.request;
+    repair.elements.issue.value=saved.get(lastKey) ?? button.dataset.draft ?? '';
+    one('#dialog-heading').textContent=button.textContent.trim();
+    one('.feedback',repair).textContent='';
+    all('[required]',repair).forEach(field => error(field));
+  }
   modal.showModal();
   modal.scrollTop=0;
 }));
 one('.close',modal).addEventListener('click', () => modal.close());
 modal.addEventListener('click', e => { if(e.target===modal) modal.close(); });
 
-function validate(form) {
-  const help = {car:'Укажите марку, модель и год автомобиля.',issue:'Опишите проблему или задайте вопрос.',city:'Напишите название вашего города.'};
-  let first = null;
-  for (const field of all('[required]',form)) {
-    const ok = field.value.trim().length >= 2 && /[\p{L}\p{N}]/u.test(field.value);
-    error(field,ok ? '' : (help[field.name]||'Выберите вариант.'));
-    if (!ok && !first) first=field;
+function fieldError(name,value) {
+  const text=value.trim();
+  if(name==='phone'){
+    const count=text.replace(/\D/g,'').length;
+    if(!/^\+?[0-9() .-]+$/.test(text) || count<7 || count>15 || text.length>32)
+      return 'Укажите номер телефона с кодом города или оператора.';
+  } else if(name==='model'){
+    if(!/[\p{L}\p{N}]/u.test(text) || text.length>85) return 'Укажите модель автомобиля.';
+  } else if(text.length<2 || text.length>450 || !/[\p{L}\p{N}]/u.test(text)) {
+    return 'Коротко опишите, что случилось.';
   }
-  if(first) first.focus();
-  return !first;
+  return '';
 }
-function makeText(subject, values) {
-  const {city,part,car,issue}=values;
-  let intro='Здравствуйте! Интересует '+subject.charAt(0).toLowerCase()+subject.slice(1)+'.';
-  if (subject==='Вопрос мастеру') intro='Здравствуйте!';
-  if (subject==='Оценка по фотографиям') intro='Здравствуйте! Можно предварительно оценить ремонт по фото?';
-  if (city) intro='Здравствуйте! Подскажите, как передать деталь в Минск и получить её обратно?';
-  return [intro,car && 'Автомобиль — '+car,city && 'Город — '+city,part,issue,
-    subject==='Изготовление троса' && 'Какие ещё замеры нужны для изготовления?'
-  ].filter(Boolean).join('\n');
+function emailLink(recipient,topic,values) {
+  const body=['Номер телефона: '+values.phone.trim(),'Модель: '+values.model.trim(),
+    'Что случилось: '+values.issue.trim()].join('\r\n');
+  return recipient+'?subject='+encodeURIComponent('Заявка ТРОС КПП · '+topic)+'&body='+encodeURIComponent(body);
 }
-function messengerURL(channel,phone,body) {
-  const encoded=encodeURIComponent(body);
-  return channel==='tg'
-    ? 'https://t.me/'+phone+'?text='+encoded
-    : 'viber://chat?number='+encodeURIComponent(phone)+'&draft='+encoded;
-}
-function selectDraft(form) {
-  const pre=one('pre',form);
-  pre.focus();
-  const selection=window.getSelection();
-  const range=document.createRange();
-  range.selectNodeContents(pre);
-  selection.removeAllRanges();
-  selection.addRange(range);
-}
-async function copyDraft(form, manual=false) {
-  const msg=one('pre',form).textContent;
-  const feedback=one('.feedback',form);
-  let ok=false;
-  try { await navigator.clipboard.writeText(msg); ok=true; }
-  catch {
-    if (manual) {
-      selectDraft(form);
-      try { ok=document.execCommand('copy'); } catch {}
+async function submitRequest(form) {
+  if(form.hasAttribute('aria-busy')) return;
+  const status=one('.feedback',form);
+  status.textContent='';
+  let first=null;
+  for(const field of all('[required]',form)){
+    const message=fieldError(field.name,field.value);
+    error(field,message);
+    if(message && !first) first=field;
+  }
+  if(first){first.focus();return;}
+  const data=new FormData(form);
+  // GitHub Pages and the static preview have no mail transport.
+  if(form.action.startsWith('mailto:')){
+    status.textContent='Подтвердите отправку в почтовом приложении. Если оно не открылось, напишите на '+form.action.slice(7)+'.';
+    window.location.href=emailLink(form.action,form.dataset.subject,Object.fromEntries(data));
+    return;
+  }
+  const submit=one('[type="submit"]',form);
+  const fields=all('[required]',form);
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),25000);
+  form.setAttribute('aria-busy','true');
+  submit.disabled=true;
+  fields.forEach(f=>f.readOnly=true);
+  status.textContent='Отправляем заявку…';
+  try {
+    const response=await fetch(form.action,{method:'POST',credentials:'same-origin',mode:'same-origin',
+      body:data,headers:{Accept:'application/json'},signal:controller.signal});
+    const payload=await response.json();
+    if(response.ok && payload.success===true){
+      status.textContent='Спасибо! Мастер перезвонит по указанному номеру.';
+      form.reset();
+      if(form===repair){ saved.clear(); lastKey=''; }
+    } else {
+      status.textContent=payload?.data?.message || 'Не удалось отправить заявку. Попробуйте ещё раз или позвоните мастеру.';
     }
+  } catch {
+    status.textContent='Не удалось подтвердить отправку. Проверьте соединение или позвоните мастеру.';
+  } finally {
+    clearTimeout(timeout);
+    fields.forEach(f=>f.readOnly=false);
+    submit.disabled=false;
+    form.removeAttribute('aria-busy');
+    status.scrollIntoView({block:'nearest'});
   }
-  if (msg!==one('pre',form).textContent) return;
-  if(manual) feedback.textContent=ok ? 'Текст скопирован. Вставьте его в чат.' : 'Текст выделен. Скопируйте его и вставьте в чат.';
-  else feedback.textContent=ok ? 'Текст скопирован. Если поле Viber пустое, вставьте текст и подтвердите отправку.' : 'Если Viber не подставил текст, скопируйте его ниже и вставьте в чат.';
-}
-function prepare(form, channel) {
-  clearDraft(form);
-  if (!validate(form)) return;
-  const values = Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));
-  const body=makeText(form.dataset.subject,values);
-  const url=messengerURL(channel,number,body);
-  one('pre',form).textContent=body;
-  const link=one('.again',form);
-  link.href=url;
-  const telegram=channel==='tg';
-  link.target=telegram ? '_blank' : '_self';
-  link.textContent=telegram?'Открыть Telegram':'Открыть Viber';
-  one('.draft',form).hidden=false;
-  one('.feedback',form).textContent=telegram
-    ? 'Подтвердите отправку в Telegram. Если чат не открылся, найдите мастера по номеру и скопируйте текст ниже.'
-    : 'Вставьте текст в Viber и подтвердите отправку.';
-  if(!telegram) copyDraft(form);
-  // Never report a successful send based only on a chat link.
-  link.click();
-  requestAnimationFrame(()=>one('.feedback',form).scrollIntoView({block:'nearest'}));
 }
 for (const form of all('form.request')) {
-  form.addEventListener('submit',event=>{
-    event.preventDefault();
-    prepare(form,event.submitter?.value || 'tg');
-  });
+  form.noValidate=true;
+  form.addEventListener('submit',event=>{event.preventDefault();submitRequest(form);});
   form.addEventListener('input',event=>{
-    if(event.target.closest('.field')) {
+    if(event.target.closest('.field')){
       error(event.target);
-      clearDraft(form);
+      one('.feedback',form).textContent='';
     }
   });
-  one('.copy',form).addEventListener('click',()=>copyDraft(form,true));
 }
-

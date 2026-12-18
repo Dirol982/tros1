@@ -1,30 +1,16 @@
-// Tests on the pure text and URL helpers, without opening messaging apps.
+// Check field validation and encoding without launching an external email client.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const script=fs.readFileSync((process.argv[2]||'dist')+'/assets/app.js','utf8');
 const ctx={};
-vm.runInNewContext(script.slice(script.indexOf('function makeText'),script.indexOf('function selectDraft')),ctx);
-const phone='+375295708247';
-for (const [subject,data] of [
- ['Ремонт троса ручного тормоза',{car:'Ford Focus 2011',issue:'Ручник с рычагом.'}],
- ['Ремонт троса электронного стояночного тормоза',{car:'BMW X5 2010',issue:'У меня электронный ручник с кнопкой.'}],
- ['Передача детали в Минск',{city:'Гродно',part:'Трос электронного ручника'}],
- ['Диагностика КПП',{car:'VW Passat B8 2018',issue:'Заедает 1 & 2 + задняя'}],
- ['Вопрос мастеру',{issue:'Уточнить цену? Трос #1'}],
- ['Передача детали в Минск',{city:'Гомель',part:'Кулиса с тросами'}],
- ['Изготовление троса',{car:'Volvo V40',part:'Старый трос',issue:'Длина 84 см'}],
- ['Ремонт кулисы КПП',{car:'Fiat Bravo',issue:'Люфт рычага'}]
-]){
- const body=ctx.makeText(subject,data);
- Object.values(data).forEach(v=>assert.ok(body.includes(v)));
- for(const channel of ['tg','vb']) {
-   const u=new URL(ctx.messengerURL(channel,phone,body));
-   if(channel==='tg') {
-     assert.equal(u.origin,'https://t.me');assert.equal(u.pathname,'/'+phone);
-     assert.equal(u.searchParams.get('text'),body);
-   }else{
-     assert.equal(u.protocol,'viber:');assert.equal(u.hostname,'chat');
-     assert.equal(u.searchParams.get('number'),phone);assert.equal(u.searchParams.get('draft'),body);
-   }
- }
+vm.runInNewContext(script.slice(script.indexOf('function fieldError'),script.indexOf('async function submitRequest')),ctx);
+for (const phone of ['+375 (29) 123-45-67','80290000000','+1 212 555 0100']){
+  const data={phone,model:'Audi A4 & A6',issue:'КПП #2 + ручник?\nЕщё &bcc=x'};
+  for(const k of Object.keys(data))assert.equal(ctx.fieldError(k,data[k]),'');
+  const url=new URL(ctx.emailLink('mailto:Revvik@list.ru','Ремонт КПП',data));
+  assert.equal(url.pathname,'Revvik@list.ru');
+  assert.deepStrictEqual([...url.searchParams.keys()],['subject','body']);
+  for(const value of Object.values(data)) assert.ok(url.searchParams.get('body').includes(value));
 }
-console.log('All 16 messenger draft tests passed.');
+for(const phone of ['123','++375291231234','+abc','9'.repeat(16),'1234567/8'])assert.ok(ctx.fieldError('phone',phone));
+for(const field of ['model','issue'])for(const val of [' ','---','x'.repeat(451)])assert.ok(ctx.fieldError(field,val));
+console.log('Phone, model, issue and mailto checks passed.');

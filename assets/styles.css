@@ -41,7 +41,7 @@ svg{flex:none}
 .skip:focus{transform:none}
 .wrap{width:var(--wrap);margin-inline:auto}
 .lead{font-size:clamp(1.125rem,1.45vw,1.3125rem);line-height:1.5;color:var(--muted);letter-spacing:-.022em}
-.btn-row,.btn,.phone,.bar-actions,.brand,.theme-toggle,.nav-toggle,.topbar,.nav,.services-toggle,.region,.line-link,.row-title,.diag-title,.field label,.messengers,.draft-tools,.copy,.address{display:flex;align-items:center}
+.btn-row,.btn,.phone,.bar-actions,.brand,.theme-toggle,.nav-toggle,.topbar,.nav,.services-toggle,.region,.line-link,.row-title,.diag-title,.field label,.address{display:flex;align-items:center}
 .btn{width:fit-content;min-height:3.75rem;gap:.7rem;padding:.8rem 1.65rem;justify-content:center;border-radius:.75rem;font-size:1.0625rem;font-weight:700;line-height:1.28;letter-spacing:-.025em;border:1px solid transparent}
 .primary{background:var(--action);color:#fff}
 .secondary{border-color:var(--strong-line);color:var(--ink);background:transparent}
@@ -123,7 +123,7 @@ svg{flex:none}
 .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter);align-items:start}
 .split>div:first-child{padding-right:clamp(1rem,4vw,4rem)}
 .row-title{justify-content:space-between;gap:1.75rem;align-items:baseline;margin-bottom:2.5rem}
-.row-title a,.line-link,.region-link a,.answers a,.list a,.journal-body a,.draft a{text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--strong-line);text-underline-offset:.28em}
+.row-title a,.line-link,.region-link a,.answers a,.list a,.journal-body a{text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--strong-line);text-underline-offset:.28em}
 .row-title a,.line-link,.region-link a{font-weight:700}
 .line-link{gap:.7rem;width:fit-content;min-height:2.75rem}
 .offerings,.subhero,.information,.contact-area{background:var(--surface)}
@@ -177,37 +177,30 @@ details p{padding:0 2.75rem 1.5rem 0;font-size:1.0625rem;color:var(--muted)}
 .footer-grid a:not(.brand,.phone){color:var(--muted)}
 .credits{display:flex;align-items:center;gap:.5rem;justify-content:space-between;border-top:1px solid var(--line);padding:1.3rem 0 2rem;font-size:.875rem;color:var(--muted)}
 
-/* Short contact forms and message draft */
+/* Request forms */
 dialog{margin:auto;padding:0;width:min(33.5rem,calc(100vw - 2rem));max-width:none;max-height:90svh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:1.5rem;box-shadow:var(--shadow);overscroll-behavior:contain}
 dialog::backdrop{background:#10141d8f;backdrop-filter:blur(6px)}
 .modal-body{padding:2.25rem}
 .modal-body h2{font-size:2rem;padding-right:2rem;line-height:1.1}
-.modal-intro{font-size:1rem;margin:.7rem 0 1.4rem;color:var(--muted);max-width:34ch}
 .close{position:absolute;top:.875rem;right:.875rem;border-radius:50%;display:grid;place-items:center;height:2.75rem;width:2.75rem;color:var(--muted);background:var(--surface)}
 .fields{display:grid;gap:1.1rem}
 .field{min-width:0}
 .field label{margin-bottom:.45rem;gap:.55rem;font-size:.9375rem;font-weight:700;flex-wrap:wrap}
-.field label span{font-size:.875rem;font-weight:400;color:var(--muted)}
 input,textarea,select{display:block;width:100%;background-color:var(--paper);border:1px solid var(--strong-line);padding:.9rem 1rem;border-radius:.75rem;min-height:3.25rem;font-size:1rem;line-height:1.4;outline-offset:1px;color:var(--ink)}
 textarea{resize:vertical;min-height:6rem}
 input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.92}
-.select{position:relative;display:block}
-select{appearance:none;padding-right:2.35rem;cursor:pointer}
-select option{color:var(--ink);background:var(--paper)}
-.select .ic{position:absolute;right:1rem;top:50%;transform:translateY(-50%);pointer-events:none}
 [aria-invalid=true]{border-color:var(--accent)}
 .error:not(:empty),.feedback:not(:empty){display:block;padding-top:.45rem;color:var(--active);font-size:.9375rem}
 .shipping .error{color:#ff948e}
-.how,.feedback:not(:empty){font-size:.9375rem;color:var(--muted);line-height:1.45;margin:1rem 0 .8rem}
-.messengers{gap:.75rem}
-.messengers .btn{flex:1;padding:.875rem .45rem;min-height:3.35rem;color:#fff;gap:.45rem}
-.telegram{background:#0c76af}
-.viber{background:#6852ba}
-.draft{background:var(--paper);padding:1rem;border-radius:1rem;border:1px solid var(--line);margin-top:1rem}
-.recipient{font-weight:700}
-.draft pre{font:inherit;white-space:pre-wrap;word-break:break-word;font-size:.9375rem;margin-top:.65rem;color:var(--muted);user-select:all}
-.draft-tools{margin-top:.5rem;justify-content:space-between;flex-wrap:wrap}
-.draft-tools>*{display:flex;align-items:center;gap:.5em;min-height:2.75rem;font-size:.9375rem;font-weight:700}
+.feedback:not(:empty){font-size:1rem;color:var(--muted);line-height:1.45;margin:.65rem 0 0;overflow-wrap:anywhere}
+.modal-body .request{margin-top:1.45rem}
+.request{container-type:inline-size;min-width:0}
+.request [type=submit]{width:100%;margin-top:1.2rem;min-height:3.4rem;font-size:1.0625rem}
+.request [type=submit]:disabled{cursor:wait;opacity:.7}
+@container(min-width:29rem){
+  .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .field:last-child{grid-column:1/-1}
+}
 /* Inner pages, article and diagrams */
 .crumbs{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;font-size:.9375rem;color:var(--muted);padding:1.6rem 0 2.15rem}
 .crumbs a{display:flex;align-items:center;min-height:2.75rem;gap:.65rem}
@@ -236,10 +229,35 @@ select option{color:var(--ink);background:var(--paper)}
 .fault[aria-pressed=true] .num{background:var(--action);color:#fff;border-color:transparent}
 .fault[aria-pressed=false] .explain{display:none}
 .explain{display:block;color:var(--muted);font-weight:400;margin-top:.5rem;line-height:1.5}
-.information h2{max-width:17ch}
-.list>div+div{margin-top:1.8rem;padding-top:1.8rem;border-top:1px solid var(--line)}
-.list h3{margin-bottom:.65rem}
-.list p,.conclude p{font-size:1.1125rem;color:var(--muted);max-width:55ch}
+/* Comparison and preparation guides share the page width. */
+.section.information,.section.faq-inner{padding-block:clamp(2.5rem,4.3vw,4.25rem)}
+.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.5rem,3.4vw,3.25rem);margin-top:clamp(1.5rem,2.7vw,2.5rem);align-items:start}
+.list.pairs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:1.8rem}
+.advice{display:grid;grid-template-columns:auto 1fr;gap:.8rem .9rem;align-items:center;border-top:1px solid var(--strong-line);padding-top:1.4rem}
+.advice>.ic{color:var(--active);width:2.15rem;height:2.15rem;stroke-width:1.65}
+.advice h3{font-size:clamp(1.2rem,1.8vw,1.55rem);line-height:1.22;text-wrap:balance}
+.advice>p,.advice>details{grid-column:1/-1}
+.advice>p,.conclude p{font-size:1.0625rem;color:var(--muted);max-width:59ch;text-wrap:pretty}
+.advice summary{border:0;min-height:2.8rem;font-size:1rem;line-height:1.35;gap:.6rem;padding:.4rem 0;letter-spacing:-.01em}
+.advice summary .ic{color:var(--active);width:1.3rem;height:1.3rem}
+.advice details p{font-size:1rem;padding:.4rem 0 0;text-wrap:pretty}
+.advice a{color:var(--ink)}
+@supports(grid-template-rows:subgrid){
+ @media(min-width:881px){
+  .list:not(.pairs) .advice{grid-row:span 3;grid-template-rows:subgrid;align-self:stretch}
+  .list:not(.pairs) .advice>p,.list:not(.pairs) .advice>details{align-self:start}
+ }
+}
+.section.faq-inner h2{margin-bottom:clamp(1.3rem,2.4vw,2.4rem)}
+.faq-inner details p{max-width:80ch}
+@media(max-width:880px){
+ .list,.list.pairs{grid-template-columns:1fr;gap:1.25rem}
+ .advice{padding-top:1.25rem;gap:.65rem .8rem}
+ .advice h3{font-size:1.3rem}
+ .advice details{border:0}
+ .advice>.ic{width:1.8rem;height:1.8rem}
+ .advice>p{max-width:none}
+}
 .information+.contact-area{background:var(--bg)}
 /* The six checks have a shared heading and stay in reading order at every width. */
 .inspection{background:var(--surface);padding-block:clamp(3rem,4.1vw,4.25rem)}
@@ -292,7 +310,6 @@ select option{color:var(--ink);background:var(--paper)}
   .nav a:hover,.services-toggle:hover,.phone:hover,.row-title a:hover,.line-link:hover,.closing a:not(.brand):hover,.crumbs a:hover,.answers a:hover,summary:hover,.journal-article-layout a:hover,.list a:hover,.draft-tools a:hover,.copy:hover,.close:hover{color:var(--active)}
   .theme-toggle:hover,.secondary:hover{border-color:var(--muted);background-color:var(--surface-2)}
   .primary:hover{background:#c7221c}
-  .telegram:hover{background:#056395}.viber:hover{background:#5740a7}
   .spot button:hover{transform:scale(1.09);background:#fffd}
   .symptom:hover,.fault:hover{border-color:var(--accent);transform:translateY(-2px)}
   .service-card:hover{transform:translateY(-2px)}
@@ -363,7 +380,6 @@ select option{color:var(--ink);background:var(--paper)}
   .service-grid .frame{grid-row:span 2}
   .service-grid h3{margin:0;align-self:end;font-size:1.5rem}
   .conclude .wrap{align-items:flex-start;flex-direction:column}
-  .messengers .btn{font-size:1rem;padding-inline:.4rem}
   .subhero h1{max-width:22ch}
 }
 
@@ -430,9 +446,7 @@ select option{color:var(--ink);background:var(--paper)}
   .contact-area h1{font-size:2.35rem}
   .crumbs{gap:.45rem;padding:.9rem 0 1.35rem;font-size:.9rem}
   .crumbs a{gap:.45rem}
-  .list p,.conclude p{font-size:1.0625rem}
-  .list h3{font-size:1.3rem}
-  .list>div+div{margin-top:1.3rem;padding-top:1.3rem}
+  .conclude p{font-size:1.0625rem}
   .blog,.guide-title,.subhero{padding-bottom:2.75rem}
   .subhero .btn,.conclude .btn{width:100%}
   .subhero .frame img{aspect-ratio:1.55}
@@ -444,9 +458,7 @@ select option{color:var(--ink);background:var(--paper)}
   .credits{align-items:start;flex-direction:column;gap:.25rem}
   .modal-body{padding:1.7rem 1.25rem 1.25rem}
   .modal-body h2{font-size:1.65rem;padding-right:2.7rem}
-  .modal-intro{font-size:.95rem;margin:1rem 0}
   .close{top:.75rem;right:.75rem}
-  .draft-tools{flex-direction:column;align-items:flex-start}
   .anatomy .drawing{padding:.5rem}
   .drawing .hotspot .ring{r:23}
   .drawing .hotspot .svg-text{font-size:26px;transform:translateY(4px)}
@@ -470,9 +482,6 @@ select option{color:var(--ink);background:var(--paper)}
   .intro .btn-row .primary{flex:1.35}
   .intro h1{font-size:11.4vw}
   .modal-body{padding-inline:1rem}
-  .messengers{gap:.5rem}
-  .messengers .btn{gap:.35rem;font-size:.9375rem}
-  .messengers .ic{width:1.125rem;height:1.125rem}
   .diag-title h2{font-size:1.6rem}
   .footer-grid{grid-template-columns:1fr}
 }

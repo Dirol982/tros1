@@ -22,7 +22,7 @@ class Check(HTMLParser):
         if t=='h1':self.headings.append(t)
         if t=='img':assert a['alt'] and a['width'] and a['height']
         if t=='form':self.forms.append(a['data-kind'])
-        if a.get('name')=='channel':self.buttons.append(a.get('value'))
+        if t=='button' and a.get('type')=='submit': self.buttons.append(t)
         for key in ('aria-labelledby','aria-describedby','aria-controls','for'):
             if key in a: self.refs.extend(a[key].split())
         for key in ('src','href','action'):
@@ -38,8 +38,14 @@ for f in files:
         assert html.count('id="parking-brake"')==1 and html.count('name="parking-type"')==2
         assert html.count('class="guide-link"')==2 and html.count('class="step-mark"')==4
         assert 'тросов ручного и электронного стояночного тормоза' in html
-    if 'delivery' in parser.forms:
-        assert '<option>Трос ручного тормоза</option>' in html and '<option>Трос электронного ручника</option>' in html
+    for form in re.findall('<form .*?</form>',html,re.S):
+        assert 'action="mailto:Revvik@list.ru" method="post"' in form and '<select' not in form
+        assert re.findall(' name="(.*?)"',form)==['phone','model','issue'],f
+        assert form.count('<button')==1 and '>Отправить</button>' in form
+        assert form.count(' required ')==3 and 'type="tel"' in form
+    assert 'section information"><div class="wrap split">' not in html
+    if f.name=='remont-trosov.html':
+        assert html.count('class="advice"')==3 and html.count('<details>')==6
     assert len(parser.ids)==len(set(parser.ids)), (f,Counter(parser.ids))
     assert len(parser.headings)==1, f
     title=re.findall(r'<title>([^<]+)</title>',html)
@@ -49,13 +55,13 @@ for f in files:
     assert len(parser.descriptions)==1 and parser.descriptions[0].strip() and parser.descriptions[0] not in descriptions,f
     descriptions.add(parser.descriptions[0])
     assert not set(parser.refs)-set(parser.ids), (f,set(parser.refs)-set(parser.ids))
-    assert parser.buttons==['tg','vb']*len(parser.forms), f
+    assert len(parser.buttons)==len(parser.forms), f
     assert 'data-number="+375295708247"' in html and 'https://t.me/+375295708247' in html and 'viber://chat?number=%2B375295708247' in html
     assert 'github.com/' not in html and '@/' not in html
 for f,parser in reports.items():
     for href in parser.urls:
         parts=urlsplit(href)
-        if parts.scheme in ('https','tel','viber'):continue
+        if parts.scheme in ('https','tel','viber','mailto'):continue
         assert not parts.scheme and not href.startswith('/'),(f,href)
         target=(f.parent/parts.path).resolve() if parts.path else f
         assert target.is_relative_to(root) and target.is_file(),(f,href)

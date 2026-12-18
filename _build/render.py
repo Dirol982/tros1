@@ -18,6 +18,9 @@ services=[
     ('izgotovlenie-trosov.html','Изготовление тросов','bench-cable','Мастер осматривает два троса с креплениями','Делаем новый трос по образцу или размерам, если старый не восстановить.')]
 arts=[(article_url,'Почему туго включаются передачи на механике?','Как различить признаки износа троса, кулисы и сцепления.','lever','Рычаг МКПП'),(guide_url,'Какие фото троса нужны мастеру','Три ракурса для предварительной оценки ремонта.','cable-hero','Тросы в сборе')]
 symbols={
+ 'measure':'<path d="M2 7h20v10H2zM6 7v5M10 7v3M14 7v5M18 7v3"/>',
+ 'route':'<path d="M6 5h10a4 4 0 0 1 0 8H8a3 3 0 0 0 0 6h12M17 16l3 3-3 3"/><circle cx="4" cy="5" r="2"/>',
+ 'pin':'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/>',
  'parking':'<circle cx="12" cy="12" r="7"/><path d="M10 16V8.5h2.6a2.4 2.4 0 0 1 0 4.8H10M4.4 4.8a10.45 10.45 0 0 0 0 14.4m15.2 0a10.45 10.45 0 0 0 0-14.4"/>',
  'handbrake':'<path d="m3 5 2.4 1.2M6.3 5.2 17 10.6l-1.6 3.2L4.7 8.4zM16.4 12l3 1.6V17M2.5 19h19"/>',
  'inspect':'<circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6M7 10l2 2 4-4"/>',
@@ -34,10 +37,7 @@ symbols={
  'grid':''.join(f'<rect x="{x}" y="{y}" width="7" height="7" rx="1.5"/>' for x in (3,14) for y in (3,14)),
  'pulse':'<path d="M2 12h5l3.5-9 4 18 3-9H22"/>',
  'box':'<path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5v4"/>',
- 'copy':'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4.5 16H4a1.5 1.5 0 0 1-1.5-1.5v-10c0-1.1.9-2 2-2H15a1.5 1.5 0 0 1 1.5 1.5v.5"/>',
  'camera':'<path d="M3.5 6.5H7l2-3h6l2 3h3.5A1.5 1.5 0 0 1 22 8v11a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 19V8a1.5 1.5 0 0 1 1.5-1.5Z"/><circle cx="12" cy="13" r="4"/>',
- 'tg':'<path stroke="none" fill="currentColor" d="M21.75 3.2c-.36-.31-.93-.27-1.59-.03L2.5 10.22c-1.57.62-1.53 1.49-.21 1.9l4.43 1.4 10.36-6.58c.49-.3.94-.12.57.22l-8.37 7.58-.33 4.62c.49 0 .7-.22.97-.49l2.32-2.24 4.82 3.57c.89.49 1.51.23 1.74-.83L22 4.78c.13-.7.06-1.3-.25-1.58Z"/>',
- 'vb':'<path d="M4 4Q1.5 6 2 12q.1 5.7 4.6 6.8v3.4l3.8-3c4.5.5 9.6-.3 10.7-3.8 1-3.7.9-8.7-1.1-11Q18 2 12 2T4 4Z"/><path d="M12.8 6.1c2.9.2 4.6 1.9 4.9 4.7M13 8.4c1.4.1 2.1.9 2.3 2.2" stroke-width="1.4"/><path stroke="none" fill="currentColor" d="M7 6.3c-.6.5-1.1 1.4-.5 2.8 1.1 3 4.3 6.2 7.4 7.1 1.1.4 2.3-.4 2.6-1.1.5-.7-1.9-2.6-2.6-2.4l-1.1.6c-1.1-.2-3.3-2.2-3.6-3.6l.6-.9C10 8.1 7.9 5.6 7 6.3Z"/>',
 }
 def icon(name):
     return f'<svg class="ic ic-{name}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{symbols[name]}</svg>'
@@ -79,47 +79,28 @@ def footer():
       <div><h3>Связаться с мастером</h3>{phone()}<a href="{TG}" target="_blank" rel="noopener noreferrer">Telegram</a><a href="{VB}">Viber</a>{link('kontakty.html','Все контакты')}</div>
     </div><div class="credits"><span>© Трос КПП, Минск</span><span>Изображения деталей служат иллюстрациями</span></div>
     </div></footer>'''
-def field(name,title,placeholder,kind='text',required=True,opts=(),value=''):
-    key=formkey+'-'+name
-    flags=(' required' if required else '')+' aria-describedby="'+key+'-error"'
-    if kind=='textarea':
-        control=f'<textarea id="{key}" name="{name}" rows="3" maxlength="450" placeholder="{placeholder}"{flags}></textarea>'
-    elif kind=='select':
-        control=f'<span class="select"><select name="{name}" id="{key}"{flags}>'+''.join(f'<option>{opt}</option>' for opt in opts)+'</select>'+icon('angle')+'</span>'
-    else:
-        control=f'<input type="text" name="{name}" id="{key}" maxlength="85" value="{value}" placeholder="{placeholder}"{flags}'+(' autocomplete="address-level2"' if name=='city' else '')+'>'
-    return f'<div class="field"><label for="{key}">{title}</label>{control}<span id="{key}-error" class="error"></span></div>'
 def form(kind,subject='',city=''):
-    global formkey
-    formkey=kind
-    if kind=='delivery':
-        inner=field('city','Ваш город','Например, Брест',value=city)+field('part','Деталь','','select',opts=['Трос КПП','Трос ручного тормоза','Трос электронного ручника','Кулиса КПП','Кулиса с тросами','Нужен совет мастера'])
-        subject='Передача детали в Минск'
-    elif kind=='ask':
-        inner=field('car','Автомобиль <span>по желанию</span>','Марка, модель, год',required=False)+field('issue','Ваш вопрос','Например, можно ли передать кулису вместе с тросами?','textarea')
-        subject='Вопрос мастеру'
-    elif kind=='sizes':
-        inner=field('car','Марка, модель и год','Например, Volvo S60 2013')+field('part','Что есть для изготовления','','select',opts=['Старый трос','Чертёж с размерами','Фотографии','Нужна помощь с замерами'])+field('issue','Размеры и пожелания <span>по желанию</span>','Длина троса, ход сердечника, тип креплений','textarea',False)
-        subject='Изготовление троса'
-    else:
-        inner=field('car','Марка, модель и год','Например, Volkswagen Passat 2018')+field('issue','Что случилось?','Например, заедает ручник или туго включаются передачи','textarea')
-    return f'''<form class="request" data-kind="{kind}" data-subject="{subject}" action="{TG}" target="_blank" rel="noreferrer" novalidate>
-     <div class="fields">{inner}</div>
-     <p class="how">Выберите мессенджер. Отправку подтвердите в чате.</p>
-     <div class="messengers">
-      <button class="btn telegram" type="submit" name="channel" value="tg">{icon('tg')}Telegram</button>
-      <button class="btn viber" type="submit" name="channel" value="vb">{icon('vb')}Viber</button>
-     </div>
-     <div class="feedback" role="status"></div>
-     <div class="draft" hidden><div class="recipient">Мастер · {PRETTY}</div><pre tabindex="0"></pre>
-     <div class="draft-tools"><button type="button" class="copy">{icon('copy')}Скопировать текст</button><a class="again" href="{TG}" rel="noreferrer">Открыть чат</a></div></div>
+    topic={'delivery':'Передача детали в Минск','ask':'Вопрос мастеру','sizes':'Изготовление троса'}.get(kind,subject)
+    if city: topic+=' из города '+city
+    hint={'delivery':'Например, хочу передать трос на ремонт','sizes':'Например, нужен трос по образцу'}.get(kind,'Например, туго включается первая передача')
+    def field(name,title,placeholder,control):
+        key=kind+'-'+name
+        end='</textarea>' if name=='issue' else ''
+        return f'''<div class="field"><label for="{key}">{title}</label><{control} name="{name}" id="{key}" placeholder="{placeholder}" required aria-describedby="{key}-error">{end}<span id="{key}-error" class="error"></span></div>'''
+    return f'''<form class="request" data-kind="{kind}" data-subject="{topic}" action="mailto:Revvik@list.ru" method="post" enctype="text/plain">
+      <div class="fields">
+        {field('phone','Номер телефона','+375 29 000-00-00','input type="tel" autocomplete="tel" maxlength="32"')}
+        {field('model','Модель','Volkswagen Passat','input type="text" maxlength="85"')}
+        {field('issue','Что случилось?',hint,'textarea rows="3" maxlength="450"')}
+      </div>
+      <button type="submit" class="btn primary">Отправить</button>
+      <div class="feedback" role="status" aria-live="polite"></div>
     </form>'''
 
 def dialog():
     return f'''<dialog id="contact" aria-labelledby="dialog-heading">
     <div class="modal-body"><button class="close" type="button" aria-label="Закрыть форму">{icon('close')}</button>
     <h2 id="dialog-heading">Обсудить ремонт</h2>
-    <p class="modal-intro">Если есть фото детали, прикрепите его в чате.</p>
     {form("repair","Ремонт привода КПП")}</div></dialog>'''
 def page(file,title,description,body,photo='bench-cable',chapters=False):
     prefix='../' if '/' in file else ''
@@ -138,8 +119,8 @@ def page(file,title,description,body,photo='bench-cable',chapters=False):
 <link rel="preload" href="@/assets/fonts/inter-700Bold.woff" as="font" type="font/woff" crossorigin>
 <script>try{{if(localStorage.getItem('tros.color-theme')==='dark'){{document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#14161a'}}}}catch{{}}document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <link rel="stylesheet" href="@/assets/styles.css"><link rel="stylesheet" href="@/assets/motion/motion.css">
-<script type="module" src="@/assets/motion/motion.js"></script><script defer src="@/assets/app.js"></script>'''
-    head = head.replace('assets/styles.css"', 'assets/styles.css?v=brake-1"')
+<script type="module" src="@/assets/motion/motion.js"></script><script defer src="@/assets/app.js?v=mail-1"></script>'''
+    head = head.replace('assets/styles.css"', 'assets/styles.css?v=mail-1"')
     if chapters:
         head+='<link rel="stylesheet" href="@/assets/moments/pinned-chapters/moment.css"><script type="module" src="@/assets/moments/moments.js"></script>'
     html=head+f'''</head>
@@ -170,7 +151,7 @@ def questions(items,title="Частые вопросы",topics=None):
     def answer(q,a,drawing=''):
         return f'<details><summary>{drawing}{q}{icon("plus")}</summary><p>{a}</p></details>'
     if topics is None:
-        return '<section class="section faq"><div class="wrap split"><h2>'+title+'</h2><div class="answers">'+''.join(answer(q,a) for q,a in items)+'</div></div></section>'
+        return '<section class="section faq faq-inner"><div class="wrap"><h2>'+title+'</h2><div class="answers">'+''.join(answer(q,a) for q,a in items)+'</div></div></section>'
     # Independent stacks keep the other column still and preserve mobile and keyboard order.
     rows=[answer(q,a,faq_symbol(topic)) for (q,a),topic in zip(items,topics,strict=True)]
     mid=(len(rows)+1)//2
@@ -178,7 +159,7 @@ def questions(items,title="Частые вопросы",topics=None):
     return f'<section class="section faq faq-home" id="faq"><div class="wrap"><h2>{title}</h2><div class="faq-columns">{cols}</div></div></section>'
 def contact_area(tag='h2'):
     return f'''<section class="section contact-area" id="contacts"><div class="wrap split">
-    <div><{tag}>Связаться с мастером</{tag}><p class="lead">Позвоните или напишите в мессенджере. Для оценки ремонта пригодятся модель автомобиля, год и фото детали.</p>
+    <div><{tag}>Связаться с мастером</{tag}><p class="lead">Позвоните или оставьте заявку. Мастер перезвонит, чтобы уточнить детали ремонта.</p>
     {phone()}<p class="address">{icon("location")} Минск, Беларусь</p><p class="fine">Перед поездкой уточните адрес и время встречи.</p></div>
     {form("ask")}</div></section>'''
 
@@ -250,7 +231,7 @@ def parking_brake():
 
 def repair_steps():
     steps=[
-        ('camera','Заявка','Напишите марку, модель и год выпуска. Если деталь уже снята, приложите фото обоих концов троса.'),
+        ('camera','Заявка','Оставьте номер телефона, укажите модель автомобиля и опишите, что случилось. Мастер перезвонит.'),
         ('inspect','Осмотр','В мастерской проверим трос и крепления. Объясним, что можно восстановить и какие детали придётся заменить.'),
         ('tool','Ремонт','Согласуем стоимость и срок. После ремонта проверим, как движется трос в оболочке.'),
         ('box','Возврат','Готовую деталь можно забрать в Минске. Для другого города заранее договоримся об обратной отправке.'),
@@ -279,7 +260,7 @@ def delivery_area():
 homefaq=[
 ('Можно узнать цену по фото?', 'По снимкам мастер увидит тип креплений и внешние повреждения. Для точной оценки нужно проверить ход троса и состояние деталей.'),
 ('Обязательно ли покупать новый трос?', 'Если штатные крепления и геометрия сохранились, часто можно заменить только изношенные элементы. Мастер оценит это при осмотре.'),
-('Что сфотографировать перед обращением?', 'Снимите деталь целиком, оба конца и место повреждения. В чате укажите марку, модель и год выпуска. '+link(guide_url,'Памятка по фотографиям')),
+('Что сфотографировать перед обращением?', 'Снимите деталь целиком, оба конца и место повреждения. Снимки пригодятся при обсуждении ремонта. '+link(guide_url,'Памятка по фотографиям')),
 ('Сколько займёт ремонт?', 'Срок зависит от состояния детали и объёма работ. Если отправляете трос из другого города, отдельно уточните дату обратной отправки.'),
 ('Можно ли передать кулису вместе с тросами?', 'Да, мастер может проверить механизм в сборе. Перед отправкой уточните, какие детали нужны для осмотра.'),
 ('Какие условия гарантии?', 'До начала ремонта уточните у мастера срок гарантии, что она покрывает и есть ли требования к установке детали.')]
@@ -310,8 +291,18 @@ def anatomy(kind,name):
         controls+=f'<button type="button" class="fault" data-part="{key}" aria-pressed="false"><span class="num">{i+1}</span><span>{title}<span class="explain">{txt}</span></span></button>'
     return f'''<section class="section anatomy" id="faults"><div class="wrap"><h2>{name}</h2><p class="lead">Выберите узел на схеме или в списке.</p>
     <div class="split"><div class="drawing">{drawing}</div><div class="faults">{controls}</div></div></div></section>'''
-def information(title,items):
-    return f'<section class="section information"><div class="wrap split"><h2>{title}</h2><div class="list">'+''.join('<div><h3>'+h+'</h3><p>'+d+'</p></div>' for h,d in items)+'</div></div></section>'
+def information(title,items,marks,checks=()):
+    assert len(items)==len(marks) and (not checks or len(checks)==len(items))
+    rows=''
+    for i,((h,description),mark) in enumerate(zip(items,marks)):
+        more=''
+        if checks:
+            q,a=checks[i]
+            more=f'<details><summary>{q}{icon("plus")}</summary><p>{a}</p></details>'
+        rows+=f'<div class="advice">{icon(mark)}<h3>{h}</h3><p>{description}</p>{more}</div>'
+    mode=' pairs' if len(items)==4 else ''
+    anchor=' id="repair-options"' if checks else ''
+    return f'<section class="section information"{anchor}><div class="wrap"><h2>{title}</h2><div class="list{mode}">{rows}</div></div></section>'
 def section_cta(heading,text,action):
     return f'<section class="section conclude"><div class="wrap"><div><h2>{heading}</h2><p>{text}</p></div>{action}</div></section>'
 
@@ -319,9 +310,13 @@ page(services[0][0],"Ремонт тросов переключения пере
     banner("Ремонт тросов","Ремонт тросов КПП","Проверяем тросы выбора и включения передач, находим место заедания и восстанавливаем ход сердечника.",*services[0][2:4],button(subject="Ремонт троса КПП"))+
     anatomy('cable','Неисправности троса')+
     information('Ремонт или замена',[
-    ('Восстановить свой трос','Если сохранились крепления, мастер проверит, можно ли заменить сердечник, оболочку или пыльники.'),
-    ('Купить новый','Сверьте номер детали, коробку и крепления. Для одной модели автомобиля могут подходить разные варианты тросов. Если запчасти нет в продаже, рассмотрите '+link('izgotovlenie-trosov.html','изготовление по образцу')+'.'),
-    ('Взять трос с разборки','Уточните длину оболочки, состояние пыльников и плавность хода. По внешнему виду сложно оценить остаточный ресурс.')])+
+    ('Восстановить свой трос','Если крепления целы, мастер проверит, можно ли заменить только сердечник, оболочку или пыльники.'),
+    ('Купить новый','Для одной модели автомобиля бывают разные тросы. Сверьте номер детали, тип коробки и форму креплений.'),
+    ('Взять с разборки','По фото трудно оценить износ. Узнайте, можно ли проверить трос до покупки и вернуть, если он заедает.')],
+    ('tool','box','inspect'),[
+    ('Что показать мастеру','Снимите трос целиком, оба наконечника и место повреждения. '+link(guide_url,'Примеры фотографий')),
+    ('Если детали нет в продаже','Сохраните старый трос, даже если он порван. По нему можно уточнить размеры и обсудить '+link('izgotovlenie-trosov.html','изготовление по образцу')+'.'),
+    ('Что проверить при покупке','Сравните длину оболочки и оба крепления со своим тросом. Обратите внимание на заломы, трещины пыльников и рывки при движении сердечника.')])+
     questions([('Чем отличаются два троса?', 'Один трос помогает выбрать ряд передач, второй передаёт движение от рычага для включения передачи.'),
     ('Как понять, что проблема в тросе?', 'Заедание, люфт и недостаточный ход рычага могут указывать и на тросы, и на кулису. '+link('diagnostika.html','Сравните симптомы перед обращением.')),homefaq[3]])+
     section_cta('Осмотр троса','Укажите модель автомобиля и расскажите, какие передачи включаются плохо.',button(subject="Ремонт троса КПП")),'cable-detail')
@@ -338,7 +333,7 @@ page(services[2][0],"Изготовление тросов КПП по обра�
     information('Размеры для изготовления',[
     ('Общая длина и оплётка','Понадобятся две длины — всего троса и отдельно его наружной оболочки. Уточните у мастера точки замера.'),
     ('Ход сердечника','Это расстояние, на которое перемещается подвижная часть троса относительно оболочки.'),
-    ('Наконечники и крепления','Сфотографируйте оба конца, направляющие и крепления к кронштейнам. '+link(guide_url,'Памятка по фотографиям'))])+
+    ('Наконечники и крепления','Сфотографируйте оба конца, направляющие и крепления к кронштейнам. '+link(guide_url,'Памятка по фотографиям'))],('measure','pulse','camera'))+
     f'<section class="section contact-area" id="sizes"><div class="wrap split"><div><h2>Заказ троса</h2><p class="lead">Если старый трос сохранился, даже порванный, его можно передать мастеру для замеров.</p></div>{form("sizes")}</div></section>','cable-hero')
 
 
@@ -399,24 +394,24 @@ for gomel in (False,True):
     region=banner(place,headline,intro,'bench-cable','Мастер осматривает тросы в сборе','<a class="btn primary" href="#delivery">Согласовать отправку</a>',extra)
     if gomel:
         region+=information('Как согласовать отправку из Гомеля',[
-            ('Что отправить мастеру в чат','Укажите модель и год автомобиля. Покажите на фото трос целиком, оба крепления и место повреждения. '+link(guide_url,'Примеры снимков.')),
-            ('Нужна ли кулиса вместе с тросами','Если сняли весь узел, покажите его в сборе. До упаковки спросите, достаточно ли одного троса или для проверки понадобится механизм целиком.'),
+            ('Какие фото подготовить','Укажите модель и год автомобиля. Покажите на фото трос целиком, оба крепления и место повреждения. '+link(guide_url,'Примеры снимков.')),
+            ('Понадобится ли кулиса','Если сняли весь узел, покажите его в сборе. До упаковки спросите, достаточно ли одного троса или для проверки понадобится механизм целиком.'),
             ('Кто получит деталь в Минске','До поездки на почту или передачи водителю уточните у мастера имя и телефон получателя. Для передачи из рук в руки заранее согласуйте место и время встречи.'),
-            ('Как получить деталь обратно','Укажите, где в Гомеле вам удобно забрать деталь. Согласуйте, кто оплачивает обратную отправку и как вы узнаете номер отправления или рейса.')])
+            ('Как получить деталь обратно','Укажите, где в Гомеле вам удобно забрать деталь. Согласуйте, кто оплачивает обратную отправку и как вы узнаете номер отправления или рейса.')],('camera','tool','location','box'))
     else:
         region+=information('Как передать деталь',[
         ('Сделайте фотографии','Снимите трос целиком, оба крепления и место поломки. '+link(guide_url,'Посмотреть примеры.')),
         ('Выберите способ отправки','Обсудите почту, маршрутку или поезд. Перед передачей уточните правила перевозчика. При личной встрече в Минске договоритесь о времени заранее.'),
         ('Упакуйте без перегибов','Уложите трос широкой дугой и защитите наконечники. Зафиксируйте мелкие элементы отдельно, чтобы они не потерялись.'),
-        ('Сообщите номер отправления','Передайте мастеру трек-номер или данные рейса и согласуйте, как получить деталь после ремонта.')])
+        ('Сообщите номер отправления','Передайте мастеру трек-номер или данные рейса и согласуйте, как получить деталь после ремонта.')],('camera','route','box','pin'))
     regional_link=link('gomel.html','Порядок отправки из Гомеля') if not gomel else link('po-belarusi.html','Условия отправки по Беларуси')
-    region+=f'<section class="section contact-area" id="delivery"><div class="wrap split"><div><h2>Согласовать отправку</h2><p class="lead">{"Гомель уже указан. Выберите деталь и добавьте фотографии в открывшемся чате." if gomel else "Укажите свой город и выберите деталь. В мессенджере можно добавить фото."}</p><p class="region-link">{regional_link}</p></div>{form("delivery",city="Гомель" if gomel else "")}</div></section>'
+    region+=f'<section class="section contact-area" id="delivery"><div class="wrap split"><div><h2>Согласовать отправку</h2><p class="lead">{"Оставьте номер телефона. Мастер перезвонит и согласует, как передать деталь из Гомеля и получить её обратно." if gomel else "Опишите неисправность. Когда мастер перезвонит, договоритесь о способе отправки и возврата детали."}</p><p class="region-link">{regional_link}</p></div>{form("delivery",city="Гомель" if gomel else "")}</div></section>'
     page('gomel.html' if gomel else 'po-belarusi.html',seo_title,intro,region)
 page("kontakty.html","Контакты мастерской в Минске","Позвоните по номеру +375 29 570-82-47 или напишите мастеру в Telegram или Viber. До поездки в Минск согласуйте адрес и время передачи детали.",
      '<div class="wrap">'+crumb('Контакты')+'</div>'+contact_area('h1')+
      information('Перед обращением',[('Если деталь на автомобиле','Сообщите, как ведёт себя рычаг, на каких передачах он заедает и когда это началось. '+link('diagnostika.html','Помощь с описанием симптомов.')),
-     ('Если деталь снята','Сделайте '+link(guide_url,'фотографии детали')+' и приложите их в чате.'),
-     ('Если вы в другом городе','Уточните адрес и способ возврата до передачи детали. '+link('po-belarusi.html','Условия отправки по Беларуси.'))]))
+     ('Если деталь снята','Сделайте '+link(guide_url,'фотографии детали')+' до упаковки, пока видны оба крепления.'),
+     ('Если вы в другом городе','Уточните адрес и способ возврата до передачи детали. '+link('po-belarusi.html','Условия отправки по Беларуси.'))],('inspect','camera','location')))
 entries=''.join(f'<a class="service-card" href="@/{path}"><div class="frame">{image(pic,alt,False)}</div><h2>{label}</h2><p>{desc}</p></a>' for path,label,desc,pic,alt in arts)
 page('blog/index.html','Блог мастерской о тросах и кулисах КПП','Почему передачи включаются с усилием, как различить неисправности привода и какие фото троса помогут мастеру оценить ремонт. Памятки для владельцев авто.',
      '<section class="wrap blog">'+crumb("Блог")+'<h1>Блог мастерской</h1><div class="entries">'+entries+'</div></section>','lever')
@@ -433,5 +428,5 @@ steps=''.join(f'<li class="mo-pc__step"><h3>{name}</h3><p>{desc}</p><figure clas
 page(guide_url,'Как сфотографировать трос КПП для оценки ремонта','Три ракурса для оценки ремонта троса КПП. Покажите всю деталь, оба наконечника и место повреждения. Узнайте, что ещё указать в сообщении мастеру.',f'''<div class="wrap guide-title">{crumb("Фотографии троса",("blog/index.html","Блог"))}
 <h1>{arts[1][1]}</h1><p class="lead">Если трос уже снят, сфотографируйте его целиком, оба наконечника и повреждённый участок. Снимать трос специально для фото не нужно.</p></div>
 <section class="guide section" data-moment="pinned-chapters"><div class="wrap mo-pc__grid"><div class="mo-pc__text">
-<h2>Три ракурса для оценки</h2><ol class="mo-pc__steps">{steps}</ol></div><div class="mo-pc__visuals frame"></div></div></section>'''+section_cta('Отправка фотографий','Сначала укажите автомобиль и опишите проблему. Фотографии добавьте в открывшемся чате.',button('Обсудить ремонт','Оценка по фотографиям')),'cable-hero',True)
+<h2>Три ракурса для оценки</h2><ol class="mo-pc__steps">{steps}</ol></div><div class="mo-pc__visuals frame"></div></div></section>'''+section_cta('Отправка фотографий','Оставьте заявку. При звонке мастер подскажет, куда отправить фотографии и какие ракурсы ещё нужны.',button('Обсудить ремонт','Оценка по фотографиям')),'cable-hero',True)
 
