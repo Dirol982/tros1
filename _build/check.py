@@ -42,7 +42,7 @@ for f in files:
         assert 'method="post"' in form and 'mailto:' not in html and 'disabled>Отправить' in form and '<select' not in form
         assert re.findall(' name="(.*?)"',form)==['phone','model','issue'],f
         assert form.count('<button')==1 and '>Отправить</button>' in form
-        assert form.count(' required ')==3 and 'type="tel"' in form
+        assert 'readonly' not in form and form.count(' required ')==3 and 'type="tel"' in form
     assert 'section information"><div class="wrap split">' not in html
     if f.name=='remont-trosov.html':
         assert html.count('class="advice"')==3 and html.count('<details>')==6

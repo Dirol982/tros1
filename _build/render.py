@@ -86,7 +86,7 @@ def form(kind,subject='',city=''):
     def field(name,title,placeholder,control):
         key=kind+'-'+name
         end='</textarea>' if name=='issue' else ''
-        return f'''<div class="field"><label for="{key}">{title}</label><{control} name="{name}" id="{key}" placeholder="{placeholder}" required readonly aria-describedby="{key}-error">{end}<span id="{key}-error" class="error"></span></div>'''
+        return f'''<div class="field"><label for="{key}">{title}</label><{control} name="{name}" id="{key}" placeholder="{placeholder}" required aria-describedby="{key}-error">{end}<span id="{key}-error" class="error"></span></div>'''
     return f'''<form class="request" data-kind="{kind}" data-subject="{topic}" method="post">
       <p class="availability" role="status"><span>Заявки по телефону.</span> <a href="tel:{PHONE}">Позвонить {PRETTY}</a></p>
       <div class="fields">
@@ -120,8 +120,8 @@ def page(file,title,description,body,photo='bench-cable',chapters=False):
 <link rel="preload" href="@/assets/fonts/inter-700Bold.woff" as="font" type="font/woff" crossorigin>
 <script>try{{if(localStorage.getItem('tros.color-theme')==='dark'){{document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#14161a'}}}}catch{{}}document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <link rel="stylesheet" href="@/assets/styles.css"><link rel="stylesheet" href="@/assets/motion/motion.css">
-<script type="module" src="@/assets/motion/motion.js"></script><script defer src="@/assets/app.js?v=cf7-1"></script>'''
-    head = head.replace('assets/styles.css"', 'assets/styles.css?v=cf7-1"')
+<script type="module" src="@/assets/motion/motion.js"></script><script defer src="@/assets/app.js?v=cf7-2"></script>'''
+    head = head.replace('assets/styles.css"', 'assets/styles.css?v=cf7-2"')
     if chapters:
         head+='<link rel="stylesheet" href="@/assets/moments/pinned-chapters/moment.css"><script type="module" src="@/assets/moments/moments.js"></script>'
     html=head+f'''</head>

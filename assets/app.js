@@ -140,6 +140,7 @@ const workshop='https://rem-tross.by/wp-json/';
 const forms=all('form.request');
 let config=null;
 let checking=false;
+let lastCheck=0;
 function validConfig(c){
   return c && Number.isSafeInteger(c.form) && c.form>0 && Number.isSafeInteger(c.page) && c.page>0 &&
     typeof c.proof==='string' && /^[a-f0-9]{32,64}$/i.test(c.proof) &&
@@ -148,6 +149,7 @@ function validConfig(c){
 async function connectForms(){
   if(checking || config || !forms.length)return;
   checking=true;
+  lastCheck=Date.now();
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),5000);
   try{
@@ -160,13 +162,12 @@ async function connectForms(){
     forms.forEach(form=>{
       one('.availability',form).hidden=true;
       one('[type=submit]',form).disabled=false;
-      all('[required]',form).forEach(f=>f.readOnly=false);
     });
   }catch{/* The phone link remains accessible even without a server or JavaScript. */}
   finally{
     clearTimeout(timer);
     checking=false;
-    if(!config)forms.forEach(form=>{one('.availability span',form).textContent='Онлайн-заявки временно недоступны.';});
+    if(!config)forms.forEach(form=>{one('.availability span',form).textContent='Форму можно заполнить. Отправка пока недоступна.';});
   }
 }
 async function submitRequest(form) {
@@ -227,6 +228,9 @@ async function submitRequest(form) {
 }
 for (const form of forms) {
   form.noValidate=true;
+  form.addEventListener('focusin',()=>{
+    if(!config && Date.now()-lastCheck>15000)connectForms();
+  });
   form.addEventListener('submit',event=>{event.preventDefault();submitRequest(form);});
   form.addEventListener('input',event=>{
     if(event.target.closest('.field')){

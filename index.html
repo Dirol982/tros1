@@ -11,8 +11,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <link rel="preload" href="assets/fonts/inter-700Bold.woff" as="font" type="font/woff" crossorigin>
 <script>try{if(localStorage.getItem('tros.color-theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#14161a'}}catch{}document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<link rel="stylesheet" href="assets/styles.css?v=cf7-1"><link rel="stylesheet" href="assets/motion/motion.css">
-<script type="module" src="assets/motion/motion.js"></script><script defer src="assets/app.js?v=cf7-1"></script></head>
+<link rel="stylesheet" href="assets/styles.css?v=cf7-2"><link rel="stylesheet" href="assets/motion/motion.css">
+<script type="module" src="assets/motion/motion.js"></script><script defer src="assets/app.js?v=cf7-2"></script></head>
 <body data-number="+375295708247" data-page="index.html"><!-- Service · product stage · centre navigation · workshop red · graphite · Inter -->
 <a class="skip" href="#main">Перейти к содержимому</a>
 <header class="site-header"><div class="wrap topbar"><a class="brand" href="index.html" aria-label="Трос КПП, на главную"><svg width="46" height="40" viewBox="0 0 46 40" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true"><g transform="translate(8 0) skewX(-12)"><path stroke="#ed332c" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" d="M3 6v28M17 6v28M31 6v14H3"/><g fill="#ed332c"><circle cx="3" cy="6" r="4.4"/><circle cx="3" cy="34" r="4.4"/><circle cx="17" cy="6" r="4.4"/><circle cx="17" cy="34" r="4.4"/><circle cx="31" cy="6" r="4.4"/></g></g></svg><span>ТРОС<span>КПП</span></span></a>
@@ -94,9 +94,9 @@
     <div><form class="request" data-kind="delivery" data-subject="Передача детали в Минск" method="post">
       <p class="availability" role="status"><span>Заявки по телефону.</span> <a href="tel:+375295708247">Позвонить +375 29 570-82-47</a></p>
       <div class="fields">
-        <div class="field"><label for="delivery-phone">Номер телефона</label><input type="tel" autocomplete="tel" maxlength="32" name="phone" id="delivery-phone" placeholder="+375 29 000-00-00" required readonly aria-describedby="delivery-phone-error"><span id="delivery-phone-error" class="error"></span></div>
-        <div class="field"><label for="delivery-model">Модель</label><input type="text" maxlength="85" name="model" id="delivery-model" placeholder="Volkswagen Passat" required readonly aria-describedby="delivery-model-error"><span id="delivery-model-error" class="error"></span></div>
-        <div class="field"><label for="delivery-issue">Что случилось?</label><textarea rows="3" maxlength="450" name="issue" id="delivery-issue" placeholder="Например, хочу передать трос на ремонт" required readonly aria-describedby="delivery-issue-error"></textarea><span id="delivery-issue-error" class="error"></span></div>
+        <div class="field"><label for="delivery-phone">Номер телефона</label><input type="tel" autocomplete="tel" maxlength="32" name="phone" id="delivery-phone" placeholder="+375 29 000-00-00" required aria-describedby="delivery-phone-error"><span id="delivery-phone-error" class="error"></span></div>
+        <div class="field"><label for="delivery-model">Модель</label><input type="text" maxlength="85" name="model" id="delivery-model" placeholder="Volkswagen Passat" required aria-describedby="delivery-model-error"><span id="delivery-model-error" class="error"></span></div>
+        <div class="field"><label for="delivery-issue">Что случилось?</label><textarea rows="3" maxlength="450" name="issue" id="delivery-issue" placeholder="Например, хочу передать трос на ремонт" required aria-describedby="delivery-issue-error"></textarea><span id="delivery-issue-error" class="error"></span></div>
       </div>
       <button type="submit" class="btn primary" disabled>Отправить</button>
       <div class="feedback" role="status" aria-live="polite"></div>
@@ -113,9 +113,9 @@
     <form class="request" data-kind="ask" data-subject="Вопрос мастеру" method="post">
       <p class="availability" role="status"><span>Заявки по телефону.</span> <a href="tel:+375295708247">Позвонить +375 29 570-82-47</a></p>
       <div class="fields">
-        <div class="field"><label for="ask-phone">Номер телефона</label><input type="tel" autocomplete="tel" maxlength="32" name="phone" id="ask-phone" placeholder="+375 29 000-00-00" required readonly aria-describedby="ask-phone-error"><span id="ask-phone-error" class="error"></span></div>
-        <div class="field"><label for="ask-model">Модель</label><input type="text" maxlength="85" name="model" id="ask-model" placeholder="Volkswagen Passat" required readonly aria-describedby="ask-model-error"><span id="ask-model-error" class="error"></span></div>
-        <div class="field"><label for="ask-issue">Что случилось?</label><textarea rows="3" maxlength="450" name="issue" id="ask-issue" placeholder="Например, туго включается первая передача" required readonly aria-describedby="ask-issue-error"></textarea><span id="ask-issue-error" class="error"></span></div>
+        <div class="field"><label for="ask-phone">Номер телефона</label><input type="tel" autocomplete="tel" maxlength="32" name="phone" id="ask-phone" placeholder="+375 29 000-00-00" required aria-describedby="ask-phone-error"><span id="ask-phone-error" class="error"></span></div>
+        <div class="field"><label for="ask-model">Модель</label><input type="text" maxlength="85" name="model" id="ask-model" placeholder="Volkswagen Passat" required aria-describedby="ask-model-error"><span id="ask-model-error" class="error"></span></div>
+        <div class="field"><label for="ask-issue">Что случилось?</label><textarea rows="3" maxlength="450" name="issue" id="ask-issue" placeholder="Например, туго включается первая передача" required aria-describedby="ask-issue-error"></textarea><span id="ask-issue-error" class="error"></span></div>
       </div>
       <button type="submit" class="btn primary" disabled>Отправить</button>
       <div class="feedback" role="status" aria-live="polite"></div>
@@ -133,9 +133,9 @@
     <form class="request" data-kind="repair" data-subject="Ремонт привода КПП" method="post">
       <p class="availability" role="status"><span>Заявки по телефону.</span> <a href="tel:+375295708247">Позвонить +375 29 570-82-47</a></p>
       <div class="fields">
-        <div class="field"><label for="repair-phone">Номер телефона</label><input type="tel" autocomplete="tel" maxlength="32" name="phone" id="repair-phone" placeholder="+375 29 000-00-00" required readonly aria-describedby="repair-phone-error"><span id="repair-phone-error" class="error"></span></div>
-        <div class="field"><label for="repair-model">Модель</label><input type="text" maxlength="85" name="model" id="repair-model" placeholder="Volkswagen Passat" required readonly aria-describedby="repair-model-error"><span id="repair-model-error" class="error"></span></div>
-        <div class="field"><label for="repair-issue">Что случилось?</label><textarea rows="3" maxlength="450" name="issue" id="repair-issue" placeholder="Например, туго включается первая передача" required readonly aria-describedby="repair-issue-error"></textarea><span id="repair-issue-error" class="error"></span></div>
+        <div class="field"><label for="repair-phone">Номер телефона</label><input type="tel" autocomplete="tel" maxlength="32" name="phone" id="repair-phone" placeholder="+375 29 000-00-00" required aria-describedby="repair-phone-error"><span id="repair-phone-error" class="error"></span></div>
+        <div class="field"><label for="repair-model">Модель</label><input type="text" maxlength="85" name="model" id="repair-model" placeholder="Volkswagen Passat" required aria-describedby="repair-model-error"><span id="repair-model-error" class="error"></span></div>
+        <div class="field"><label for="repair-issue">Что случилось?</label><textarea rows="3" maxlength="450" name="issue" id="repair-issue" placeholder="Например, туго включается первая передача" required aria-describedby="repair-issue-error"></textarea><span id="repair-issue-error" class="error"></span></div>
       </div>
       <button type="submit" class="btn primary" disabled>Отправить</button>
       <div class="feedback" role="status" aria-live="polite"></div>
